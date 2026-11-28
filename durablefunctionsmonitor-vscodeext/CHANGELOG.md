@@ -1,6 +1,6 @@
 # Change Log
 
-# Unreleased
+# Version 7.0.0
 
 - **The NuGet packages target .NET 11 as well as .NET 10.** Each package now has a `lib/net10.0` and a `lib/net11.0` assembly, with the dependencies of each, so a Function App on .NET 11 gets DfMon compiled for it. The backends inside the extension, the container images and the package root stay on .NET 10, which is the long-term support release; all of the backend tests run on both.
 
