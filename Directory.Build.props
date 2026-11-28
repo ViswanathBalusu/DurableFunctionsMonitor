@@ -24,12 +24,18 @@
   </PropertyGroup>
 
   <!--
-    Single source of truth for the target framework of every C# project in this repo.
+    Single source of truth for the target frameworks of every C# project in this repo.
     Scoped to .csproj so it never leaks into the .esproj (JavaScript SDK) projects,
     which pin their own TargetFramework internally.
+
+    net10.0 (LTS) is what everything this repo deploys runs on: the container images, the backends
+    inside the VSIX, and the "dotnet publish -f net10.0" steps of CI. net11.0 is built and tested
+    next to it, and the NuGet packages carry a lib/ folder for each, so a Function App on either
+    runtime gets an assembly compiled for it. A project with more than one target framework has to
+    be published with one named (-f), which is why every publish in this repo says which.
   -->
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 

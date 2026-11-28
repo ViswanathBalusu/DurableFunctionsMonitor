@@ -10,8 +10,6 @@ using Microsoft.DurableTask;
 using Microsoft.DurableTask.Client;
 using Microsoft.Azure.Functions.Worker.Http;
 using System.Net;
-using Fluid;
-using Fluid.Values;
 using System.Text.Json.Nodes;
 
 namespace DurableFunctionsMonitor.DotNetIsolated
@@ -281,14 +279,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
 
             try
             {
-                var fluidTemplate = new FluidParser().Parse(templateCode);
-
-                var options = new TemplateOptions();
-                options.MemberAccessStrategy.Register<JObject, object>((obj, fieldName) => obj[fieldName]);
-                options.ValueConverters.Add(x => x is JObject obj ? new ObjectValue(obj) : null);
-                options.ValueConverters.Add(x => x is JValue val ? val.Value : null);
-
-                string fluidResult = fluidTemplate.Render(new TemplateContext(status, options));
+                string fluidResult = TabTemplateRenderer.Render(templateCode, status);
 
                 var response = req.CreateResponse(HttpStatusCode.OK);
                 response.Headers.Add("Content-Type", "text/html; charset=UTF-8");

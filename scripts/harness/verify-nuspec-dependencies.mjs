@@ -8,8 +8,9 @@
 // The three shipping packages are built with `nuget pack <nuspec>` (.github/workflows/build.yml),
 // not `dotnet pack`. Packing a hand-written .nuspec infers NOTHING: NuGet copies the files listed in
 // <files> and writes the <dependencies> list verbatim. A consumer doing `dotnet add package
-// DurableFunctionsMonitor.DotNetIsolated` gets lib/net10.0/durablefunctionsmonitor.dotnetisolated.core.dll
-// plus exactly the packages named in <dependencies> - nothing else.
+// DurableFunctionsMonitor.DotNetIsolated` gets lib/<tfm>/durablefunctionsmonitor.dotnetisolated.core.dll
+// of the target framework nearest its own, plus exactly the packages named in the <dependencies> group of
+// that target framework - nothing else.
 //
 // So a <PackageReference> added to a library .csproj and not mirrored into the .nuspec produces a
 // package that restores and builds cleanly and then throws at runtime, the first time a code path
@@ -27,11 +28,15 @@
 // For each source .nuspec (one that lives next to a .csproj - the copies under
 // durablefunctionsmonitor-vscodeext/ are build output, not source):
 //
-//   1. every .dll it packs into lib/ maps to a .csproj in this repo, and
-//   2. every direct <PackageReference> of those .csproj files is declared as a <dependency>, at a
-//      version no lower than the one the project builds against.
+//   1. every .dll it packs into lib/ maps to a .csproj in this repo,
+//   2. each such .dll is packed into lib/<tfm> for every target framework its project builds
+//      (Directory.Build.props, or the project's own), and for no other, and
+//   3. for each lib/<tfm>, every direct <PackageReference> of the .csproj files packed there is declared
+//      as a <dependency> - in the <group targetFramework="<tfm>">, when there are groups - at a version
+//      no lower than the one the project builds against.
 //
-// (2) covers the missing-assembly failure. The version floor covers its sibling: a floor below what
+// (2) is what makes adding a target framework to the repo also a change to every package. (3) covers the
+// missing-assembly failure, per framework: NuGet gives a consumer one group, never a mix. The version floor covers its sibling: a floor below what
 // the assembly was compiled against lets NuGet resolve an older DLL, and the .NET assembly loader
 // never binds down - same exception, different cause.
 //
@@ -118,76 +123,138 @@ if (!nuspecs.length) {
   process.exit(1);
 }
 
-for (const nuspec of nuspecs) {
-  const xml = fs.readFileSync(nuspec, 'utf8');
-  const name = rel(nuspec);
+// The target frameworks a project builds: its own <TargetFramework(s)> if it sets one, else the repo-wide
+// <TargetFrameworks> of Directory.Build.props. A lib/<tfm> folder is only right if the assembly was built for it.
+const propsXml = fs.readFileSync(path.join(repoRoot, 'Directory.Build.props'), 'utf8');
+const splitTfms = (v) => v.split(';').map((t) => t.trim()).filter(Boolean);
+const repoTfms = splitTfms(/<TargetFrameworks?>([^<]+)<\/TargetFrameworks?>/.exec(propsXml)?.[1] ?? '');
+function targetFrameworksOf(csproj) {
+  const own = /<TargetFrameworks?>([^<]+)<\/TargetFrameworks?>/.exec(fs.readFileSync(csproj, 'utf8'))?.[1];
+  return own ? splitTfms(own) : repoTfms;
+}
 
-  // What the package puts on a consumer's compile and runtime path
-  const libAssemblies = [...xml.matchAll(/<file\b([^>]*?)\/>/g)]
-    .map((m) => ({
-      src: /\bsrc\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? '',
-      target: /\btarget\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? ''
-    }))
-    .filter((f) => /^lib[\\/]/i.test(f.target) && f.src.toLowerCase().endsWith('.dll'))
-    .map((f) => path.basename(f.src.replace(/\\/g, '/'), '.dll'));
-
-  if (!libAssemblies.length) {
-    bad(`${name} packs no assembly into lib/: either the <files> entries changed shape or this check is reading the wrong element`);
-    continue;
-  }
-
-  const declared = new Map(
-    [...xml.matchAll(/<dependency\b([^>]*?)\/>/g)]
+/** <dependency> entries of one fragment of a nuspec, as a Map of id -> version. */
+function readDependencies(fragment) {
+  return new Map(
+    [...fragment.matchAll(/<dependency\b([^>]*?)\/>/g)]
       .map((m) => [
         /\bid\s*=\s*"([^"]+)"/.exec(m[1])?.[1],
         /\bversion\s*=\s*"([^"]+)"/.exec(m[1])?.[1]
       ])
       .filter(([id]) => id)
   );
+}
 
-  // Every package reference of every project whose assembly lands in lib/, and who needs it
-  const required = new Map();
-  for (const assembly of libAssemblies) {
+for (const nuspec of nuspecs) {
+  // Comments out first: the nuspecs explain their own <group> and <dependency> elements in prose
+  const xml = fs.readFileSync(nuspec, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const name = rel(nuspec);
+
+  // What the package puts on a consumer's compile and runtime path, per lib/<tfm> folder
+  const libByTfm = new Map();
+  for (const m of xml.matchAll(/<file\b([^>]*?)\/>/g)) {
+    const src = /\bsrc\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? '';
+    const target = /\btarget\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? '';
+    const lib = /^lib[\\/]([^\\/]+)/i.exec(target);
+    if (!lib || !src.toLowerCase().endsWith('.dll')) continue;
+    const tfm = lib[1].toLowerCase();
+    if (!libByTfm.has(tfm)) libByTfm.set(tfm, []);
+    libByTfm.get(tfm).push(path.basename(src.replace(/\\/g, '/'), '.dll'));
+  }
+
+  if (!libByTfm.size) {
+    bad(`${name} packs no assembly into lib/: either the <files> entries changed shape or this check is reading the wrong element`);
+    continue;
+  }
+
+  // NuGet allows either one flat list for every framework, or one <group> per framework (and then gives a consumer only
+  // the group of the framework it picked - nothing falls back to another group's entries).
+  const groups = new Map(
+    [...xml.matchAll(/<group\b([^>]*)>([\s\S]*?)<\/group>/g)]
+      .map((m) => [(/\btargetFramework\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? '').toLowerCase(), readDependencies(m[2])])
+  );
+  const flat = groups.size ? undefined : readDependencies(xml);
+
+  // Every assembly has to be in the lib/ folder of each framework its project builds, and in no other
+  const allAssemblies = [...new Set([...libByTfm.values()].flat())];
+  for (const assembly of allAssemblies) {
     const csproj = projectsByAssembly.get(assembly.toLowerCase());
-    if (!csproj) {
-      bad(`${name} packs ${assembly}.dll into lib/ but no .csproj in the repo builds it: this check cannot tell what that assembly needs`);
-      continue;
+    if (!csproj) continue; // reported below, per folder
+    const built = targetFrameworksOf(csproj);
+    for (const tfm of built) {
+      if (!(libByTfm.get(tfm) ?? []).includes(assembly)) {
+        bad(`${name} does not pack ${assembly}.dll into lib/${tfm}, although ${rel(csproj)} builds it for ${tfm}.\n` +
+          `       A consumer on ${tfm} would get the assembly of another framework, or none. Add a <file> entry for it.`);
+      }
     }
-    for (const [id, version] of readPackageReferences(csproj)) {
-      const seen = required.get(id);
-      if (!seen || compareVersions(version, seen.version) > 0) {
-        required.set(id, { version, csproj: rel(csproj), assembly });
+    for (const [tfm, assemblies] of libByTfm) {
+      if (assemblies.includes(assembly) && !built.includes(tfm)) {
+        bad(`${name} packs ${assembly}.dll into lib/${tfm}, but ${rel(csproj)} builds only ${built.join(', ')}.`);
       }
     }
   }
 
   let clean = true;
-  for (const [id, { version, csproj, assembly }] of [...required.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const declaredVersion = declared.get(id);
-    if (declaredVersion === undefined) {
+  for (const [tfm, libAssemblies] of [...libByTfm.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const declared = flat ?? groups.get(tfm);
+    if (!declared) {
       clean = false;
-      bad(
-        `${name} ships ${assembly}.dll in lib/ but never declares ${id}, which ${csproj} references at ${version}.\n` +
-        `       A consumer installing this package never gets ${id} restored, and the first call into that code path\n` +
-        `       throws FileNotFoundException. Add: <dependency id="${id}" version="${version}" />`
-      );
-    } else if (compareVersions(declaredVersion, version) < 0) {
-      clean = false;
-      bad(
-        `${name} declares ${id} ${declaredVersion} but ${csproj} builds ${assembly}.dll against ${version}.\n` +
-        `       NuGet treats the nuspec version as a floor, so a consumer can resolve ${declaredVersion}, and the loader,\n` +
-        `       which never binds down, throws. Raise it to version="${version}".`
-      );
+      bad(`${name} packs lib/${tfm} but has no <group targetFramework="${tfm}"> in <dependencies>.\n` +
+        `       A consumer on ${tfm} would get none of the packages its assemblies need.`);
+      continue;
     }
+    const where = flat ? name : `${name} (${tfm})`;
+
+    // Every package reference of every project whose assembly lands in this lib/ folder, and who needs it
+    const required = new Map();
+    for (const assembly of libAssemblies) {
+      const csproj = projectsByAssembly.get(assembly.toLowerCase());
+      if (!csproj) {
+        clean = false;
+        bad(`${name} packs ${assembly}.dll into lib/${tfm} but no .csproj in the repo builds it: this check cannot tell what that assembly needs`);
+        continue;
+      }
+      for (const [id, version] of readPackageReferences(csproj)) {
+        const seen = required.get(id);
+        if (!seen || compareVersions(version, seen.version) > 0) {
+          required.set(id, { version, csproj: rel(csproj), assembly });
+        }
+      }
+    }
+
+    for (const [id, { version, csproj, assembly }] of [...required.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      const declaredVersion = declared.get(id);
+      if (declaredVersion === undefined) {
+        clean = false;
+        bad(
+          `${where} ships ${assembly}.dll in lib/${tfm} but never declares ${id}, which ${csproj} references at ${version}.\n` +
+          `       A consumer installing this package never gets ${id} restored, and the first call into that code path\n` +
+          `       throws FileNotFoundException. Add: <dependency id="${id}" version="${version}" />`
+        );
+      } else if (compareVersions(declaredVersion, version) < 0) {
+        clean = false;
+        bad(
+          `${where} declares ${id} ${declaredVersion} but ${csproj} builds ${assembly}.dll against ${version}.\n` +
+          `       NuGet treats the nuspec version as a floor, so a consumer can resolve ${declaredVersion}, and the loader,\n` +
+          `       which never binds down, throws. Raise it to version="${version}".`
+        );
+      }
+    }
+
+    for (const id of declared.keys()) {
+      if (!required.has(id)) {
+        notes.push(`${where} declares ${id} ${declared.get(id)}, which nothing in lib/${tfm} needs directly (the consuming Function App does)`);
+      }
+    }
+
+    if (clean) ok(`${where}: all ${required.size} dependencies of ${libAssemblies.join(', ')} declared`);
   }
 
-  for (const id of declared.keys()) {
-    if (!required.has(id)) {
-      notes.push(`${name} declares ${id} ${declared.get(id)}, which nothing in lib/ needs directly (the consuming Function App does)`);
+  for (const tfm of groups.keys()) {
+    if (!libByTfm.has(tfm)) {
+      bad(`${name} has a <group targetFramework="${tfm}"> but packs nothing into lib/${tfm}.`);
     }
   }
-
-  if (clean) ok(`${name}: all ${required.size} dependencies of ${libAssemblies.join(', ')} declared`);
 }
 
 if (notes.length) {

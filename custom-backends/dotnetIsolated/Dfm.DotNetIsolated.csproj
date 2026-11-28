@@ -1,16 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Azure.Functions.Sdk">
   <PropertyGroup>
-    <!-- This sample builds against the published package 6.8.1, which still depends on Microsoft.Azure.Functions.Worker.Sdk, so it stays on that SDK until a package without that dependency is out. -->
-    <AzureFunctionsVersion>v4</AzureFunctionsVersion>
-    <OutputType>Exe</OutputType>
+    <!--
+      This sample builds against the published package, the way a consumer's Function App would.
+      The upstream DurableFunctionsMonitor.DotNetIsolated (6.8.1, the last one there) still depends on
+      Microsoft.Azure.Functions.Worker.Sdk and brings the deprecated WindowsAzure.Storage and
+      IdentityModel 7.x packages with it; this repository publishes under the CkvBalusu. prefix
+      (publish-nuget.yml, PACKAGE_ID_PREFIX), and those packages depend on neither.
+    -->
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DurableFunctionsMonitor.DotNetIsolated" Version="6.8.1" />
+    <PackageReference Include="CkvBalusu.DurableFunctionsMonitor.DotNetIsolated" Version="6.18.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" Version="1.22.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.3.0" />
-    <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.1.0" />
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">

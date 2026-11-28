@@ -48,6 +48,8 @@
 				"publish",
 				"--configuration",
 				"Release",
+				"--framework",
+				"net10.0",
 				"/property:GenerateFullPaths=true",
 				"/consoleloggerparameters:NoSummary"
 			],

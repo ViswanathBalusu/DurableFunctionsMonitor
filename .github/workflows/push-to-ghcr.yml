@@ -124,10 +124,13 @@ jobs:
 
     # Testing .NET
 
+    # The tests run on net10.0 and net11.0 (Directory.Build.props), so both are installed
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: |
+          10.0.x
+          11.0.x
 
     - name: wait for Azurite
       run: |

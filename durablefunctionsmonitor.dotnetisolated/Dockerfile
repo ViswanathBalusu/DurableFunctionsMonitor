@@ -17,7 +17,9 @@ RUN npm ci
 COPY durablefunctionsmonitor.svelte/ ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS installer-env
+# The 11 SDK, because the projects target net10.0 and net11.0 and an older SDK cannot even evaluate them.
+# What it publishes is net10.0, for the Functions base image below.
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS installer-env
 
 COPY . /src
 
@@ -27,7 +29,7 @@ COPY --from=ui /src/durablefunctionsmonitor.svelte/build /src/durablefunctionsmo
 
 RUN cd /src && \
     mkdir -p /home/site/wwwroot && \
-    dotnet publish durablefunctionsmonitor.dotnetisolated/durablefunctionsmonitor.dotnetisolated.csproj --output /home/site/wwwroot
+    dotnet publish durablefunctionsmonitor.dotnetisolated/durablefunctionsmonitor.dotnetisolated.csproj -f net10.0 --output /home/site/wwwroot
 
 FROM mcr.microsoft.com/azure-functions/dotnet-isolated:4-dotnet-isolated10.0
 ENV AzureWebJobsScriptRoot=/home/site/wwwroot \

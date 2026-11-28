@@ -31,7 +31,7 @@ The UI asks `/about` once and turns each screen and button on or off from what t
 
 * Install from NuGet:
    ```
-   dotnet add package DurableFunctionsMonitor.DotNetIsolated.Netherite
+   dotnet add package CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Netherite
    ```
 * Initialize by calling **.UseDurableFunctionsMonitorWithNetheriteDurability()** extension method during your Function's startup, like this:
    ```

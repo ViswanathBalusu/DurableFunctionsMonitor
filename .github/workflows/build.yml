@@ -105,10 +105,14 @@ jobs:
 
     # Building and testing .NET
 
+    # Every C# project targets net10.0 and net11.0 (Directory.Build.props): the 11 SDK builds both, and the tests
+    # run on both, which needs the .NET 10 runtime next to it.
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: |
+          10.0.x
+          11.0.x
 
     - name: wait for Azurite
       run: |
@@ -170,12 +174,21 @@ jobs:
     - name: copy durablefunctionsmonitor.dotnetisolated to ArtifactStagingDirectory
       run: cp -r durablefunctionsmonitor.dotnetisolated drop/durablefunctionsmonitor.dotnetisolated
 
+    # A project with two target frameworks has to be published with one named. net10.0 goes to output/, which
+    # becomes the package root and the backends of the VSIX; net11.0 goes to output-net11.0/, which only gives the
+    # packages their lib/net11.0 assemblies (the nuspecs name both folders).
     - name: dotnet publish durablefunctionsmonitor.dotnetisolated
-      run: dotnet publish durablefunctionsmonitor.dotnetisolated -c Release -p:Version=${{ inputs.version }} --output drop/durablefunctionsmonitor.dotnetisolated/output
+      run: |
+        dotnet publish durablefunctionsmonitor.dotnetisolated -c Release -f net10.0 -p:Version=${{ inputs.version }} --output drop/durablefunctionsmonitor.dotnetisolated/output
+        dotnet publish durablefunctionsmonitor.dotnetisolated -c Release -f net11.0 -p:Version=${{ inputs.version }} --output drop/durablefunctionsmonitor.dotnetisolated/output-net11.0
     - name: dotnet publish dotnetIsolated-mssql
-      run: dotnet publish custom-backends/dotnetIsolated-mssql -c Release -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-mssql/output
+      run: |
+        dotnet publish custom-backends/dotnetIsolated-mssql -c Release -f net10.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-mssql/output
+        dotnet publish custom-backends/dotnetIsolated-mssql -c Release -f net11.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-mssql/output-net11.0
     - name: dotnet publish dotnetIsolated-netherite
-      run: dotnet publish custom-backends/dotnetIsolated-netherite -c Release -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-netherite/output
+      run: |
+        dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net10.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-netherite/output
+        dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net11.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-netherite/output-net11.0
 
     # Building nuget packages
 

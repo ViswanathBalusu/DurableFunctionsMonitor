@@ -144,9 +144,9 @@
 
     <div class="row" style="margin-left:auto;gap:10px">
       <span class="fine muted">refreshed {storage.refreshedAgo}</span>
-      <Button onclick={() => void storage.load()} disabled={storage.loading}
-        ><Icon icon={RefreshCw} size={16} />Refresh</Button
-      >
+      <Button onclick={() => void storage.load()} disabled={storage.loading}>
+        <Icon icon={RefreshCw} size={16} />Refresh
+      </Button>
     </div>
   </PageTitle>
 

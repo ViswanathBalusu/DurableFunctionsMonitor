@@ -1,5 +1,13 @@
 # Change Log
 
+# Unreleased
+
+- **The NuGet packages target .NET 11 as well as .NET 10.** Each package now has a `lib/net10.0` and a `lib/net11.0` assembly, with the dependencies of each, so a Function App on .NET 11 gets DfMon compiled for it. The backends inside the extension, the container images and the package root stay on .NET 10, which is the long-term support release; all of the backend tests run on both.
+
+- **Custom tabs are rendered by Fluid 3.** Liquid templates read an instance's input, output, custom status and history as before. Fluid 3 prints a date the way Liquid does in Ruby (`2026-03-04 18:00:00 UTC` where Fluid 2 printed `2026-03-04 18:00:00Z`), which shows in a custom tab that prints a date without a `date` filter.
+
+- **Dependencies updated.** Microsoft.Data.SqlClient 8, which no longer needs the explicit `System.Security.Cryptography.Pkcs` reference the MSSQL package carried for a vulnerability, the Durable Task SQL provider 1.9.0, the Azure Storage clients, `Azure.Functions.Sdk` 1.1.0, and the npm packages of the UI and of the extension (`npm audit` reports nothing in either). The `custom-backends/dotnetIsolated` sample now builds against this repository's own package instead of the upstream 6.8.1, which brought the deprecated `WindowsAzure.Storage` with it.
+
 # Version 6.18.0
 
 - **Opening an instance no longer scans the history table.** To tell whether an instance is a sub-orchestration, the backend read the `ParentInstanceId` column of its row, and took an empty one for "not known". The Durable Task Framework writes an empty one for every instance that is not a sub-orchestration, so each look at a top-level orchestration went on to scan the whole `History` table for the event that created it, found none, and gave up after 15 seconds. On a large Task Hub that was 15 seconds, and a table scan, for every instance opened. An empty column is now the answer it is: one read of one row. Rows written before the framework had the column are answered from the first event of the instance's own history, and the tables are scanned only when neither says anything - with a time limit, for one row, and for nothing but its keys.

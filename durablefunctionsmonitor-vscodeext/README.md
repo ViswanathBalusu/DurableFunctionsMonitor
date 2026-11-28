@@ -147,9 +147,9 @@ This project is a typical [VsCode extension](https://code.visualstudio.com/api/g
 
 1. `npm install`
 2. The backends the extension starts are shipped as *published binaries*, so they have to be published once, and again whenever the backend changes. **F5 runs what is in these folders, so a stale copy is what you will be debugging.** From the repo root:
-   * `dotnet publish durablefunctionsmonitor.dotnetisolated -c Release --output durablefunctionsmonitor-vscodeext/backend`
-   * `dotnet publish custom-backends/dotnetIsolated-mssql -c Release --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-mssql`
-   * `dotnet publish custom-backends/dotnetIsolated-netherite -c Release --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-netherite`
+   * `dotnet publish durablefunctionsmonitor.dotnetisolated -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/backend`
+   * `dotnet publish custom-backends/dotnetIsolated-mssql -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-mssql`
+   * `dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-netherite`
 
    The UI the backends serve is in their **DfmStatics** folder, which `npm run build-and-copy` in **durablefunctionsmonitor.svelte** refreshes.
 3. Press F5. This starts a sandbox VsCode instance with the extension running in it from sources, and rebuilds it whenever you save.

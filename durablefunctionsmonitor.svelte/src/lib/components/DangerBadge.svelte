@@ -25,6 +25,6 @@
   }: Props = $props();
 </script>
 
-<span class={cn('dbadge', size === 'sm' ? 'sm' : '', className)} {title} {...rest}
-  >{#if short}<span class="dbadge-long">{text}</span><span class="dbadge-short">{short}</span>{:else}{text}{/if}</span
->
+<span class={cn('dbadge', size === 'sm' ? 'sm' : '', className)} {title} {...rest}>
+  {#if short}<span class="dbadge-long">{text}</span><span class="dbadge-short">{short}</span>{:else}{text}{/if}
+</span>

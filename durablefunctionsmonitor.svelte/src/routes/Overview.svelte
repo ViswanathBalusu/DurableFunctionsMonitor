@@ -109,9 +109,9 @@
   <PageTitle title="Overview">
     <TimeRangeSelect />
 
-    <Button variant="ghost" style="height:32px" onclick={() => app.refresh()}
-      ><Icon icon={RefreshCw} size={16} />Refresh</Button
-    >
+    <Button variant="ghost" style="height:32px" onclick={() => app.refresh()}>
+      <Icon icon={RefreshCw} size={16} />Refresh
+    </Button>
 
     {#if overview.loadedAt}
       <span class="fine muted" style="margin-left:auto">

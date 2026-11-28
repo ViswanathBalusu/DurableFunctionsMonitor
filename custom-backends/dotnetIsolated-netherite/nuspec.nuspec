@@ -12,7 +12,7 @@
 
         <!--
             nuget pack infers nothing from a hand-written .nuspec: this list is the ONLY thing that
-            puts an assembly next to the lib/net10.0 DLLs below in a consumer's Function App. This
+            puts an assembly next to the lib/ DLLs below in a consumer's Function App. This
             package ships durablefunctionsmonitor.dotnetisolated.core.dll too - the Netherite provider
             only replaces the DfmExtensionPoints routines, it does not replace the assembly - so
             everything core.dll compiled against has to be declared here as well, even the Azure
@@ -20,24 +20,43 @@
             resolved is a FileNotFoundException, and the runtime does not care that the code path is
             unreachable.
 
-            So it has to cover every <PackageReference> of every .csproj whose assembly is packed into
+            There is one <group> per target framework in lib/ (net10.0 and net11.0, the TargetFrameworks of
+            Directory.Build.props), and NuGet hands a consumer only the group of the framework it picked, so
+            each group is a complete list on its own.
+
+            So each group has to cover every <PackageReference> of every .csproj whose assembly is packed into
             lib/ below, at a version no lower than the one that project builds against.
             scripts/harness/verify-nuspec-dependencies.mjs enforces exactly that, in CI before packing.
             Entries beyond that (the DurableTask.Netherite provider) are what the consumer's own
             Function App needs.
         -->
         <dependencies>
-            <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.Netherite" version="3.1.1" />
-            <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
-            <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
-            <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
-            <dependency id="Azure.Data.Tables" version="12.13.0" />
-            <dependency id="Azure.Storage.Blobs" version="12.30.1" />
-            <dependency id="Azure.Storage.Queues" version="12.28.1" />
-            <dependency id="Azure.Identity" version="1.21.0" />
-            <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
-            <dependency id="Fluid.Core" version="2.41.1" />
-            <dependency id="Newtonsoft.Json" version="13.0.4" />
+            <group targetFramework="net10.0">
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.Netherite" version="3.1.2" />
+                <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
+                <dependency id="Azure.Data.Tables" version="12.13.0" />
+                <dependency id="Azure.Storage.Blobs" version="12.30.2" />
+                <dependency id="Azure.Storage.Queues" version="12.28.2" />
+                <dependency id="Azure.Identity" version="1.21.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
+                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Newtonsoft.Json" version="13.0.4" />
+            </group>
+            <group targetFramework="net11.0">
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.Netherite" version="3.1.2" />
+                <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
+                <dependency id="Azure.Data.Tables" version="12.13.0" />
+                <dependency id="Azure.Storage.Blobs" version="12.30.2" />
+                <dependency id="Azure.Storage.Queues" version="12.28.2" />
+                <dependency id="Azure.Identity" version="1.21.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
+                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Newtonsoft.Json" version="13.0.4" />
+            </group>
         </dependencies>
 
     </metadata>
@@ -46,6 +65,9 @@
         <file src="..\output\durablefunctionsmonitor.dotnetisolated.core.dll" target="lib/net10.0" />
         <file src="..\output\durablefunctionsmonitor.dotnetisolated.netherite.dll" target="lib/net10.0" />
         <file src="..\output\durablefunctionsmonitor.dotnetisolated.netherite.xml" target="lib/net10.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.core.dll" target="lib/net11.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.netherite.dll" target="lib/net11.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.netherite.xml" target="lib/net11.0" />
         <file src="..\..\durablefunctionsmonitor.dotnetisolated\durablefunctionsmonitor.dotnetisolated.targets" target="build/$id$.targets" />
         <file src="..\output\*" target="/" />
         <file src="..\output\.azurefunctions\**" target="/.azurefunctions" />

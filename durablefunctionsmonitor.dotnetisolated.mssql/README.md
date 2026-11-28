@@ -32,7 +32,7 @@ The UI asks `/about` once and turns each screen and button on or off from what t
 
 * Install from NuGet:
    ```
-   dotnet add package DurableFunctionsMonitor.DotNetIsolated.MsSql
+   dotnet add package CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql
    ```
 * Initialize by calling **.UseDurableFunctionsMonitorWithMsSqlDurability()** extension method during your Function's startup, like this:
    ```

@@ -1,6 +1,6 @@
 # DurableFunctionsMonitor.DotNetIsolated.Core
 
-An incarnation of DurableFunctionsMonitor that can be "injected" into your [.NET 10 Isolated](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide) Azure Function.
+An incarnation of DurableFunctionsMonitor that can be "injected" into your [.NET 10 or .NET 11 Isolated](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide) Azure Function.
 
 ## What you get
 
@@ -30,7 +30,7 @@ This package is the reference implementation, backing a plain Azure Storage Task
 
 * Install from NuGet:
    ```
-   dotnet add package DurableFunctionsMonitor.DotNetIsolated
+   dotnet add package CkvBalusu.DurableFunctionsMonitor.DotNetIsolated
    ```
 * Initialize by calling **.UseDurableFunctionMonitor()** extension method during your Function's startup, like this:
    ```

@@ -46,7 +46,12 @@ describe('JsonPre', () => {
   it('drops its background for the panel look', () => {
     render(JsonPre, { props: { value: { a: 1 }, transparent: true } });
 
-    expect(pre().getAttribute('style')?.replace(/\s/g, '')).toContain('background:transparent;padding:0');
+    // Read through the CSSOM, not the attribute text: jsdom 31 serialises `background:transparent` back as
+    // `background: none` (the same declaration), where a browser keeps `transparent`.
+    const { style } = pre();
+    expect(style.backgroundColor).toBe('transparent');
+    expect(style.backgroundImage).toBe('none');
+    expect(style.padding).toBe('0px');
   });
 
   it('wraps long lines when asked', () => {

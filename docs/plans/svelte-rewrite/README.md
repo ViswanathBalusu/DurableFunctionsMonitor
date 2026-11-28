@@ -43,33 +43,33 @@ When a mockup and a design document disagree, the mockup wins for visuals and co
 | D14 | The design system's §3 rules split in two. Universal, every family: status is a solid fill with dark text and keeps its hue; colour is a vocabulary; one loud element per screen; sentence case; verb + object on destructive buttons; icons never alone; the focus ring is a colour, never the line; motion only in answer to an action. Brutalist only: ink outline, hard offset shadow, no alpha, no gradients, no blur, paper patterns. `--glyph` is the colour of a small solid mark; it is `--ink` in the papers and a strong colour in the soft families. | Glass needs translucency and blur, Neu needs soft dual shadows and no line; the rules that carry meaning survive, the ones that describe the brutalist look do not. |
 | D15 | The default look is the **studio** family (2026-11-06): four themes, Iris (the default and the first of `THEMES`), Jade, Ember and Mono, each with a light and a dark face, in one sheet, `families/studio.css`. A family of several themes scopes its shared tokens and component layer to `[data-family]`, which `Prefs.apply()` sets from the theme, and each theme's neutrals and accent to its `[data-theme]` (contracts §16). D14's universal rules hold, with one translation: status is a tinted pill with a solid dot, while the spine, the chart series and the swimlane bars keep the strong hue. Mona Sans is bundled for the interface. The papers, Glass and Neu stay selectable. | The user found the papers, Glass and Neu dated, rejected a hand of world-metaphor directions as old-looking, and asked for a modern, eye-pleasing default researched online; Linear, Vercel, Trigger.dev and Inngest set the craft bar (PRODUCT.md, brand commitments). |
 
-## Package versions (resolved 2026-09-04, bumped to the latest stable on 2026-10-27, pin these)
+## Package versions (resolved 2026-09-04, bumped to the latest stable on 2026-10-27 and 2026-11-27, pin these)
 
 | Package | Version | Notes |
 |---|---|---|
-| svelte | 5.57.3 | runes only |
-| vite | 8.3.5 | |
-| @sveltejs/vite-plugin-svelte | 7.3.1 | |
-| tailwindcss, @tailwindcss/vite | 4.3.3 | |
+| svelte | 5.59.2 | runes only |
+| vite | 8.4.0 | |
+| @sveltejs/vite-plugin-svelte | 7.3.2 | |
+| tailwindcss, @tailwindcss/vite | 4.3.5 | |
 | bits-ui | 2.19.5 | peer `@internationalized/date ^3.8.1`. **Held below 2.20.0 on purpose:** 2.20.0 gives `Select.Trigger` the `combobox` role (bits-ui#2216), where every release before it renders a `button`, and the unit tests and e2e specs look the Select trigger up as a button. Adopting 2.20+ means changing those queries to `combobox`, in `src/**/*.test.ts` and `tests/e2e`. |
-| shadcn-svelte (CLI, dev) | 1.7.1 | Tailwind v4 mode |
+| shadcn-svelte (CLI, dev) | 1.8.2 | Tailwind v4 mode |
 | mode-watcher | 1.1.0 | |
-| @lucide/svelte | 1.62.0 | not `lucide-svelte` (that package is stale) |
-| svelte-sonner | 1.2.2 | |
-| @tanstack/svelte-virtual | 3.13.49 | |
-| svelte-jsoneditor | 3.13.0 | |
-| d3 | 7.9.0 | + `@types/d3` 7.4.3 |
-| @xyflow/svelte | 1.7.0 | |
-| @dagrejs/dagre | 3.1.3 | |
+| @lucide/svelte | 1.82.0 | not `lucide-svelte` (that package is stale) |
+| svelte-sonner | 1.2.3 | |
+| @tanstack/svelte-virtual | 3.13.54 | |
+| svelte-jsoneditor | 3.13.1 | |
+| d3 | 7.9.2 | + `@types/d3` 7.4.3 |
+| @xyflow/svelte | 2.0.3 | |
+| @dagrejs/dagre | 3.1.4 | |
 | @internationalized/date | 3.12.4 | |
-| @azure/msal-browser | 5.27.0 | |
+| @azure/msal-browser | 5.30.0 | |
 | @fontsource-variable/archivo, @fontsource-variable/jetbrains-mono | 5.3.0 | used in E12 only |
 | @fontsource-variable/mona-sans | 5.3.0 | the studio family's face (D15) |
 | typescript | 5.9.3 | do not use TypeScript 7 yet; `svelte-check` 4.x targets 5.x |
-| svelte-check | 4.7.7 | |
-| vitest | 5.0.5 | with `jsdom` 30.1.3 |
+| svelte-check | 4.7.8 | |
+| vitest | 5.1.2 | with `jsdom` 31.0.1 |
 | @testing-library/svelte | 5.4.2 | |
-| @playwright/test | 1.64.1 | |
+| @playwright/test | 1.65.1 | |
 | @azure/data-tables, @azure/storage-blob, @azure/storage-queue (dev, e2e seed) | 13.3.2, 12.34.0, 12.32.0 | |
 | Azure.Storage.Queues (NuGet) | 12.28.1 | backend B4 |
 
