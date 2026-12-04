@@ -3,7 +3,7 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
-# Unreleased
+# Version 8.0.0
 
 - **The MCP server is the official MCP C# SDK.** The protocol of the `/mcp` endpoint (its revisions, headers, errors and statuses) is now served by `ModelContextProtocol.AspNetCore` instead of code of DfMon's own, so new revisions of the protocol come with SDK updates. The tools are the same.
 
