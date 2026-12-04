@@ -40,6 +40,48 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             HttpStatusCode status,
             ILogger log)
         {
+            Write(context, request, operationKind, settings, extensionPoints, status, () => TryReadBody(context), GetRouteValue(context, ActionRouteParamName), log);
+        }
+
+        /// <summary>
+        /// Records one Write or Dangerous operation that the MCP endpoint ran on an agent's behalf. The record
+        /// is the one the same call through the API would have produced: <paramref name="request"/> is the
+        /// request the tool built for the API route, and the response is the one the API function returned.
+        /// </summary>
+        /// <param name="context">The MCP invocation, for the Items bag (who the caller is, what the function refined)</param>
+        /// <param name="request">The request the tool built for the API route</param>
+        /// <param name="action">The {action} route value of that route, if it has one</param>
+        /// <param name="operationKind">Kind of the API function that ran</param>
+        /// <param name="settings">DfMon settings</param>
+        /// <param name="extensionPoints">Where the writer routine comes from</param>
+        /// <param name="status">The status the API function answered with</param>
+        /// <param name="responseBody">The body the API function answered with</param>
+        /// <param name="log">Logger for failures of the writer itself</param>
+        public static void RecordCall(
+            FunctionContext context,
+            HttpRequestData request,
+            string action,
+            OperationKind operationKind,
+            DfmSettings settings,
+            DfmExtensionPoints extensionPoints,
+            HttpStatusCode status,
+            string responseBody,
+            ILogger log)
+        {
+            Write(context, request, operationKind, settings, extensionPoints, status, () => responseBody, action, log);
+        }
+
+        private static void Write(
+            FunctionContext context,
+            HttpRequestData request,
+            OperationKind operationKind,
+            DfmSettings settings,
+            DfmExtensionPoints extensionPoints,
+            HttpStatusCode status,
+            Func<string> getResponseBody,
+            string action,
+            ILogger log)
+        {
             if (!settings.AuditEnabled || extensionPoints.WriteAuditRecordRoutine == null)
             {
                 return;
@@ -67,7 +109,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
 
                 // The body is read here, on the request thread, while the response object is still
                 // untouched - not inside the fire-and-forget task below.
-                record = BuildRecord(context, request, operationKind, status, TryReadBody(context));
+                record = BuildRecord(context, request, operationKind, status, getResponseBody(), action);
             }
             catch (Exception ex)
             {
@@ -121,8 +163,17 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             HttpStatusCode status,
             string responseBody)
         {
-            string action = GetRouteValue(context, ActionRouteParamName);
+            return BuildRecord(context, request, operationKind, status, responseBody, GetRouteValue(context, ActionRouteParamName));
+        }
 
+        internal static AuditRecord BuildRecord(
+            FunctionContext context,
+            HttpRequestData request,
+            OperationKind operationKind,
+            HttpStatusCode status,
+            string responseBody,
+            string action)
+        {
             var (operation, _, instanceId) = AuditOperations.FromRequest(request.Method, request.Url.AbsolutePath, action);
 
             // A function may refine its own name - the batch endpoint appends the action it ran

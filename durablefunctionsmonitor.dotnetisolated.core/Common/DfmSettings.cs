@@ -97,6 +97,21 @@ namespace DurableFunctionsMonitor.DotNetIsolated
         public bool AuditEnabled { get; set; }
 
         /// <summary>
+        /// Serves the MCP endpoint (POST .../a/p/i/{connName}-{hubName}/mcp), through which agents get the
+        /// read tools of the Task Hub. On by default: it is guarded by the same authentication as the API.
+        /// Can be turned off by setting DFM_MCP_ENABLED to 'false'.
+        /// </summary>
+        public bool McpEnabled { get; set; }
+
+        /// <summary>
+        /// Lists the tools that change something (terminate, purge, raise event, ...) on the MCP endpoint, next to
+        /// the read tools. They are still refused in ReadOnly mode and to read-only users, and the Dangerous ones
+        /// also need <see cref="DangerousOperationsEnabled"/>. Off by default.
+        /// Can also be enabled by setting DFM_MCP_WRITE_TOOLS_ENABLED to 'true'.
+        /// </summary>
+        public bool McpWriteToolsEnabled { get; set; }
+
+        /// <summary>
         /// For how many seconds the aggregation endpoints (/stats, /failures, /storage, ...) may serve a
         /// previously computed result for the same Task Hub and the same (normalized) query, instead of
         /// scanning storage again. Implements decision D10 of the rewrite plan: auto-refreshing clients and
@@ -154,6 +169,8 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             string dfmStatsCap = Environment.GetEnvironmentVariable(EnvVariableNames.DFM_STATS_CAP);
             string dfmTableScanParallelism = Environment.GetEnvironmentVariable(EnvVariableNames.DFM_TABLE_SCAN_PARALLELISM);
             string dfmCustomTemplatesFolder = Environment.GetEnvironmentVariable(EnvVariableNames.DFM_CUSTOM_TEMPLATES_FOLDER);
+            string dfmMcpEnabled = Environment.GetEnvironmentVariable(EnvVariableNames.DFM_MCP_ENABLED);
+            string dfmMcpWriteToolsEnabled = Environment.GetEnvironmentVariable(EnvVariableNames.DFM_MCP_WRITE_TOOLS_ENABLED);
 
             // NOTE: an unset setting and a setting explicitly set to an empty string both mean
             // "no restriction" and must map to null. Up to .NET 9 an empty value could only ever
@@ -185,6 +202,11 @@ namespace DurableFunctionsMonitor.DotNetIsolated
 
             // Same "literal true, any casing" rule as DangerousOperationsEnabled: unset, empty or anything else keeps auditing off.
             this.AuditEnabled = string.Equals(dfmAuditEnabled?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
+
+            // The MCP endpoint is on unless explicitly turned off with the literal 'false'; its write tools are off
+            // unless explicitly turned on with the literal 'true'
+            this.McpEnabled = !string.Equals(dfmMcpEnabled?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+            this.McpWriteToolsEnabled = string.Equals(dfmMcpWriteToolsEnabled?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
             // Numeric counterpart of the same rule: unset, empty, not a number or outside the supported
             // range all mean "use the documented default" rather than failing startup.

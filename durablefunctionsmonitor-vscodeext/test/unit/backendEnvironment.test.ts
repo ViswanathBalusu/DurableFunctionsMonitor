@@ -94,6 +94,26 @@ describe('buildBackendEnvironment', () => {
         expect(base).toEqual({ AzureWebJobsStorage: 'mine' });
     });
 
+    test('offers a read-only MCP server by default', () => {
+
+        const env = buildBackendEnvironment({}, new StorageConnectionSettings(keyConnString, 'my-hub'), 'my-nonce');
+
+        expect(env['DFM_MCP_ENABLED']).toBe('true');
+        expect(env['DFM_MCP_WRITE_TOOLS_ENABLED']).toBe('false');
+    });
+
+    test('passes what the settings say about the MCP server, and not what the user\'s own environment says', () => {
+
+        const settings = new StorageConnectionSettings(keyConnString, 'my-hub');
+        const inherited = { DFM_MCP_ENABLED: 'false', DFM_MCP_WRITE_TOOLS_ENABLED: 'true' };
+
+        expect(buildBackendEnvironment(inherited, settings, 'n', { enabled: true, writeTools: false })).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
+        expect(buildBackendEnvironment({}, settings, 'n', { enabled: true, writeTools: true })).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'true' });
+
+        // Turned off, it is off for writing as well
+        expect(buildBackendEnvironment(inherited, settings, 'n', { enabled: false, writeTools: true })).toMatchObject({ DFM_MCP_ENABLED: 'false', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
+    });
+
     test('keeps Core Tools from reporting usage on behalf of the user, unless the user has said otherwise', () => {
 
         const settings = new StorageConnectionSettings(keyConnString, 'my-hub');

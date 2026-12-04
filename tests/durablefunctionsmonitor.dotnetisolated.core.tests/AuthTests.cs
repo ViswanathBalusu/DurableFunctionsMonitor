@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using System.Threading;
@@ -130,7 +131,12 @@ namespace durablefunctionsmonitor.dotnetisolated.core.tests
                 nameof(Spans.DfmGetOrchestrationSpansFunction),
                 nameof(Stats.DfmGetStatsFunction),
                 nameof(Storage.DfmGetStorageFunction),
-                nameof(TaskHubNames.DfmGetTaskHubNamesFunction)
+                nameof(TaskHubNames.DfmGetTaskHubNamesFunction),
+
+                // The MCP endpoint only reads by itself (tools/list, server/discover). Each of its tools that
+                // writes is authorized for the OperationKind of the API function behind it when it is called:
+                // McpToolsTests.EveryToolStandsForAnApiRouteOfItsOwnKind and McpToolRunnerTests pin that down.
+                nameof(McpEndpoint.DfmMcpFunction)
             };
 
             var allWritingMethods = allFunctionMethods
@@ -139,13 +145,13 @@ namespace durablefunctionsmonitor.dotnetisolated.core.tests
 
             var list = allWritingMethods
                 .SelectMany(m => m.CustomAttributes.Where(a => a.AttributeType == typeof(OperationKindAttribute)))
-                .Select(a => (OperationKind)a.NamedArguments.Single().TypedValue.Value)
+                .Select(a => (OperationKind)a.NamedArguments.Single(n => n.MemberName == nameof(OperationKindAttribute.Kind)).TypedValue.Value)
                 .ToList();
 
             var allMarkedWithOperationKindWrite = allWritingMethods
-                .All(m => m.CustomAttributes.Any(a => 
+                .All(m => m.CustomAttributes.Any(a =>
                     a.AttributeType == typeof(OperationKindAttribute) &&
-                    (OperationKind)a.NamedArguments.Single().TypedValue.Value != OperationKind.Read
+                    (OperationKind)a.NamedArguments.Single(n => n.MemberName == nameof(OperationKindAttribute.Kind)).TypedValue.Value != OperationKind.Read
                 ));
 
             // Assert
@@ -166,6 +172,84 @@ namespace durablefunctionsmonitor.dotnetisolated.core.tests
 
             Assert.IsNotNull(attribute, "DfmBatchFunction must carry [OperationKind]");
             Assert.AreEqual(OperationKind.Write, (OperationKind)attribute.NamedArguments.Single().TypedValue.Value);
+        }
+
+        // The MCP endpoint (BearerSkipsXsrf): an agent that brings a bearer token needs no XSRF cookie,
+        // a caller that only brings cookies still does, and every other endpoint still wants it from everyone
+        [TestMethod]
+        [DataRow(true, "Bearer some-token", true, DisplayName = "MCP endpoint, bearer token: no XSRF needed")]
+        [DataRow(true, null, false, DisplayName = "MCP endpoint, cookies only: XSRF needed")]
+        [DataRow(true, "Bearer ", false, DisplayName = "MCP endpoint, empty bearer token: XSRF needed")]
+        [DataRow(true, "Basic dXNlcjpwYXNz", false, DisplayName = "MCP endpoint, basic auth: XSRF needed")]
+        [DataRow(false, "Bearer some-token", false, DisplayName = "API endpoint, bearer token: XSRF needed")]
+        public async Task OnlyABearerTokenToAnAgentEndpointSkipsTheXsrfCheck(bool bearerSkipsXsrf, string authorization, bool expectedToPass)
+        {
+            // Arrange
+
+            Environment.SetEnvironmentVariable(EnvVariableNames.DFM_NONCE, null);
+            Environment.SetEnvironmentVariable(EnvVariableNames.DFM_HUB_NAME, string.Empty);
+
+            var request = new FakeHttpRequestData(new Uri("http://localhost/a/p/i/--Hub/mcp"), "POST");
+
+            if (authorization != null)
+            {
+                request.Headers.Add("Authorization", authorization);
+            }
+
+            // Easy Auth has vouched for the caller
+            request.AddIdentity(new ClaimsIdentity(new Claim[] { new Claim("preferred_username", "agent@contoso.com") }, "easy-auth"));
+
+            var settings = new DfmSettings
+            {
+                AllowedUserNames = null,
+                AllowedAppRoles = null,
+                AllowedFullAccessAppRoles = null,
+                AllowedReadOnlyAppRoles = null
+            };
+
+            // Act
+
+            Exception failure = null;
+            string userName = null;
+            try
+            {
+                (_, userName, _) = await Auth.ValidateIdentityAndGetUserAsync(request, OperationKind.Read, settings, null, bearerSkipsXsrf);
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+
+            // Assert
+
+            if (expectedToPass)
+            {
+                Assert.IsNull(failure, failure?.Message);
+                Assert.AreEqual("agent@contoso.com", userName);
+            }
+            else
+            {
+                Assert.IsInstanceOfType(failure, typeof(DfmUnauthorizedException));
+                Assert.AreEqual("XSRF token is missing.", failure.Message);
+            }
+        }
+
+        [TestMethod]
+        public void TheMcpEndpointLetsBearerTokensSkipTheXsrfCheck()
+        {
+            var attribute = typeof(McpEndpoint).GetMethod(nameof(McpEndpoint.DfmMcpFunction)).GetCustomAttribute<OperationKindAttribute>();
+
+            Assert.AreEqual(OperationKind.Read, attribute.Kind);
+            Assert.IsTrue(attribute.BearerSkipsXsrf);
+
+            // And no other function does
+            var others = typeof(DfmSettings).Assembly.DefinedTypes
+                .SelectMany(t => t.GetMethods())
+                .Where(m => m.GetCustomAttribute<OperationKindAttribute>()?.BearerSkipsXsrf == true)
+                .Select(m => m.Name)
+                .ToArray();
+
+            CollectionAssert.AreEqual(new[] { nameof(McpEndpoint.DfmMcpFunction) }, others);
         }
 
         [TestMethod]

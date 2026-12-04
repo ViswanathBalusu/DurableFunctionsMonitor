@@ -12,6 +12,8 @@ export const MsSqlConnStringEnvironmentVariableName = 'DFM_SQL_CONNECTION_STRING
 export const MsSqlSchemaNameEnvironmentVariableName = 'AzureFunctionsJobHost__extensions__durableTask__storageProvider__schemaName';
 export const HubNameEnvironmentVariableName = 'DFM_HUB_NAME';
 export const EventHubsConnStringEnvironmentVariableName = 'EventHubsConnection';
+export const McpEnabledEnvironmentVariableName = 'DFM_MCP_ENABLED';
+export const McpWriteToolsEnvironmentVariableName = 'DFM_MCP_WRITE_TOOLS_ENABLED';
 
 // Header that carries the nonce on every request to the backend
 export const NonceHeaderName = 'x-dfm-nonce';
@@ -22,6 +24,12 @@ export const BackendRoutePrefix = 'durable-functions-monitor';
 // Where the API lives, below the host and the port. The Task Hub segment, '--{hubName}' for a connection
 // that is not named, comes right after it (Globals.ApiRoutePrefix)
 export const BackendApiPath = `/${BackendRoutePrefix}/a/p/i`;
+
+// Where a Task Hub's MCP server is, after the Task Hub segment (Functions/McpEndpoint.cs)
+export const McpRouteSuffix = '/mcp';
+
+// The id of the MCP server definition provider, as package.json contributes it
+export const McpServerDefinitionProviderId = 'durableFunctionsMonitor.mcp';
 
 // Section of VsCode settings that holds all the settings of this extension
 export const SettingsSection = 'durableFunctionsMonitor';

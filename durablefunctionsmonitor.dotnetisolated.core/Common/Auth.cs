@@ -108,7 +108,17 @@ namespace DurableFunctionsMonitor.DotNetIsolated
         /// call, or 'anonymous' when authentication is disabled. The audit log (B5) records that name, and
         /// nothing else in DfMon needs to look the identity up a second time.
         /// </summary>
-        public static async Task<(DfmMode Mode, string UserName, DfmIdentity Identity)> ValidateIdentityAndGetUserAsync(HttpRequestData request, OperationKind operationKind, DfmSettings settings, Action<DfmIdentity> onIdentified = null)
+        /// <param name="request">The incoming request</param>
+        /// <param name="operationKind">What the call is going to do</param>
+        /// <param name="settings">DfMon settings</param>
+        /// <param name="onIdentified">Told who the caller is as soon as that is known, before any check that may refuse them</param>
+        /// <param name="bearerSkipsXsrf">
+        /// True for an endpoint that agents call with a token (the MCP endpoint): a request with an
+        /// 'Authorization: Bearer' header is then let through without the XSRF cookie and header pair, which only
+        /// a browser holding DfMon's page has. A browser cannot attach a bearer token to a cross-site request,
+        /// so there is nothing to forge; a cookie-only request still has to bring the XSRF token.
+        /// </param>
+        public static async Task<(DfmMode Mode, string UserName, DfmIdentity Identity)> ValidateIdentityAndGetUserAsync(HttpRequestData request, OperationKind operationKind, DfmSettings settings, Action<DfmIdentity> onIdentified = null, bool bearerSkipsXsrf = false)
         {
             // Dangerous operations are off unless this deployment explicitly opted in
             if (operationKind == OperationKind.Dangerous && !settings.DangerousOperationsEnabled)
@@ -137,7 +147,10 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             }
 
             // Then validating anti-forgery token
-            ThrowIfXsrfTokenIsInvalid(request.Headers, request.Cookies);
+            if (!(bearerSkipsXsrf && HasBearerToken(request.Headers)))
+            {
+                ThrowIfXsrfTokenIsInvalid(request.Headers, request.Cookies);
+            }
 
             var (principal, authMethod) = await ResolveClaimsPrincipal(request, settings);
             var userNameClaim = principal.FindAll(settings.UserNameClaimName).SingleOrDefault();
@@ -318,6 +331,21 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                 throw new DfmUnauthorizedException($"Task Hub '{hubName}' is not allowed.");
             }
         }
+
+        // Whether the request carries 'Authorization: Bearer <something>'
+        internal static bool HasBearerToken(HttpHeadersCollection headers)
+        {
+            if (!headers.TryGetValues("Authorization", out var values))
+            {
+                return false;
+            }
+
+            string value = values?.SingleOrDefault()?.Trim();
+
+            return value != null && value.Length > BearerPrefix.Length && value.StartsWith(BearerPrefix, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private const string BearerPrefix = "Bearer ";
 
         // Compares our XSRF tokens, that come from cookies and headers
         public static void ThrowIfXsrfTokenIsInvalid(HttpHeadersCollection headers, IReadOnlyCollection<IHttpCookie> cookies)

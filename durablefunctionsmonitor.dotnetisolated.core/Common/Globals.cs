@@ -50,6 +50,8 @@ namespace DurableFunctionsMonitor.DotNetIsolated
         public const string DFM_STATS_CAP = "DFM_STATS_CAP";
         public const string DFM_TABLE_SCAN_PARALLELISM = "DFM_TABLE_SCAN_PARALLELISM";
         public const string DFM_CUSTOM_TEMPLATES_FOLDER = "DFM_CUSTOM_TEMPLATES_FOLDER";
+        public const string DFM_MCP_ENABLED = "DFM_MCP_ENABLED";
+        public const string DFM_MCP_WRITE_TOOLS_ENABLED = "DFM_MCP_WRITE_TOOLS_ENABLED";
     }
 
     static class Globals

@@ -32,7 +32,9 @@ export class BackendProcess {
         private _saveTaskHubs: (storageConnString: string, schemaName: string | undefined, taskHubs: string[]) => Promise<void>,
         private _coreTools: CoreToolsService,
         private _dotnet: DotnetRuntimeService,
-        private _log: Log)
+        private _log: Log,
+        // Told when the backend starts answering, and when it is stopped (the MCP servers VsCode is given follow it)
+        private _onStatusChanged: () => void = () => { })
     { }
 
     // Underlying StorageConnectionSettings
@@ -61,7 +63,13 @@ export class BackendProcess {
     async cleanup(): Promise<void> {
 
         this._backendPromise = null;
+
+        const wasRunning = !!this._backendUrl;
         this._backendUrl = '';
+
+        if (wasRunning) {
+            this._onStatusChanged();
+        }
 
         const host = this._host;
         this._host = undefined;
@@ -187,7 +195,9 @@ export class BackendProcess {
             report(backendUrl);
             this._log(`Attempting to start the backend from ${this._eventualBinariesFolder} on ${backendUrl}...`);
 
-            const env = buildBackendEnvironment({ ...process.env, ...extraEnv }, this._storageConnectionSettings, this._backendCommunicationNonce);
+            const settings = Settings();
+            const env = buildBackendEnvironment({ ...process.env, ...extraEnv }, this._storageConnectionSettings, this._backendCommunicationNonce,
+                { enabled: settings.mcpEnabled, writeTools: settings.mcpWriteTools });
 
             const host = new FuncHost({ funcPath, workingFolder: this._eventualBinariesFolder, port, env, log: this._log });
             this._host = host;
@@ -202,6 +212,7 @@ export class BackendProcess {
 
                 this._backendUrl = backendUrl;
                 this._log(`The backend is now running on ${backendUrl}`);
+                this._onStatusChanged();
                 return;
 
             } catch (err) {

@@ -97,7 +97,8 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                     try
                     {
                         // Checking that it is DfMon's Function
-                        operationKind = TryGetDfmOperationKind(context, log);
+                        var operationKindAttribute = TryGetDfmOperationKind(context, log);
+                        operationKind = operationKindAttribute?.Kind;
 
                         if (operationKind.HasValue)
                         {
@@ -112,7 +113,8 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                                 {
                                     context.Items[Globals.DfmUserNameContextValue] = known.UserName;
                                     context.Items[Globals.DfmIdentityContextValue] = known;
-                                });
+                                },
+                                operationKindAttribute.BearerSkipsXsrf);
 
                             // Also validating task hub name (if it is a part of the request).
                             // But only after validating user identity (because validating task hub name involves querying the Storage).
@@ -191,7 +193,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             });
         }
 
-        private static OperationKind? TryGetDfmOperationKind(FunctionContext context, ILogger log)
+        private static OperationKindAttribute TryGetDfmOperationKind(FunctionContext context, ILogger log)
         {
             try
             {
@@ -207,7 +209,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                 var attr = funcMethodInfo.GetCustomAttribute<OperationKindAttribute>();
                 if (attr != null)
                 {
-                    return attr.Kind;
+                    return attr;
                 }
             }
             catch(Exception ex)

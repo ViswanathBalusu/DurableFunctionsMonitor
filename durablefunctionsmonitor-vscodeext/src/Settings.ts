@@ -16,6 +16,8 @@ export type ISettings = {
     showTimeAs: 'UTC' | 'Local';
     showWhenDebugSessionStarts: boolean;
     taskHubsDiscoveryMode: 'Default' | 'Do not use Storage keys' | 'Do not use Azure account';
+    mcpEnabled: boolean;
+    mcpWriteTools: boolean;
 };
 
 // Returns config values stored in VsCode's settings.json
@@ -33,6 +35,8 @@ export function Settings(): ISettings {
         showTimeAs: config.get('showTimeAs', SettingsDefaults.showTimeAs),
         showWhenDebugSessionStarts: config.get('showWhenDebugSessionStarts', SettingsDefaults.showWhenDebugSessionStarts),
         taskHubsDiscoveryMode: config.get('taskHubsDiscoveryMode', SettingsDefaults.taskHubsDiscoveryMode),
+        mcpEnabled: config.get('mcp.enabled', SettingsDefaults['mcp.enabled']),
+        mcpWriteTools: config.get('mcp.writeTools', SettingsDefaults['mcp.writeTools']),
     };
 }
 

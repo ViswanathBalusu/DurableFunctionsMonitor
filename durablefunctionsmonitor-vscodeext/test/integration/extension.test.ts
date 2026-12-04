@@ -284,9 +284,24 @@ suite('Durable Functions Monitor', () => {
         assert.ok(about.some(e => e.authorized), 'the nonce did not go with the request');
         assert.ok(about[0].url.startsWith('/durable-functions-monitor/a/p/i/'), about[0].url);
 
-        // Closing everything stops the backend, with whatever it started
+        // The Task Hub is an MCP server for the agents of VsCode, read-only unless the settings say otherwise,
+        // and what the definition carries is what gets an agent in
+        assert.strictEqual(started.mcpEnabled, 'true');
+        assert.strictEqual(started.mcpWriteTools, 'false');
+
+        const [mcpServer, ...others] = api.mcpServers();
+        assert.strictEqual(others.length, 0, JSON.stringify(api.mcpServers()));
+        assert.strictEqual(mcpServer.label, 'Durable Functions Monitor: FixtureHub');
+        assert.strictEqual(new URL(mcpServer.url).pathname, '/durable-functions-monitor/a/p/i/--FixtureHub/mcp');
+
+        const answer = await fetch(mcpServer.url, { method: 'POST', headers: { ...mcpServer.headers, 'Content-Type': 'application/json' }, body: '{}' });
+        assert.strictEqual(answer.status, 200);
+        assert.ok(readFakeFuncLog(logFile).some(e => e.event === 'request' && e.url.endsWith('/--FixtureHub/mcp') && e.authorized), 'the MCP request did not reach the backend with the nonce');
+
+        // Closing everything stops the backend, with whatever it started, and the MCP server is gone with it
         await api.treeDataProvider.cleanup();
         await waitFor(() => !isAlive(started.pid), 'the backend to stop', 15000);
+        assert.deepStrictEqual(api.mcpServers(), []);
     });
 
     test('says what is wrong, when the path to func leads nowhere', async () => {

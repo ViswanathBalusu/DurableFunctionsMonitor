@@ -15,7 +15,7 @@
         "url": "https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues"
     },
     "engines": {
-        "vscode": "^1.100.0"
+        "vscode": "^1.101.0"
     },
     "categories": [
         "Debuggers",
@@ -47,6 +47,12 @@
     ],
     "main": "./dist/extension.js",
     "contributes": {
+        "mcpServerDefinitionProviders": [
+            {
+                "id": "durableFunctionsMonitor.mcp",
+                "label": "Durable Functions Monitor"
+            }
+        ],
         "viewsContainers": {
             "activitybar": [
                 {
@@ -433,6 +439,17 @@
                     ],
                     "default": "Default",
                     "markdownDescription": "Task Hubs discovery mode. `Default` first tries to `listKeys` on the Storage account and then falls back to User Identity. `Do not use Storage keys` always uses User Identity. `Do not use Azure account` always uses Storage keys."
+                },
+                "durableFunctionsMonitor.mcp.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "markdownDescription": "Offer every attached Task Hub to GitHub Copilot and the other agents of VS Code as an MCP server (`Durable Functions Monitor: <hub>`), with nothing to configure. The agents can then list, read and diagnose orchestrations and entities the way the monitor's own page does. Takes effect for backends started after the change."
+                },
+                "durableFunctionsMonitor.mcp.writeTools": {
+                    "type": "boolean",
+                    "scope": "machine",
+                    "default": false,
+                    "markdownDescription": "Also give the agents the tools that change a Task Hub: start, terminate, suspend, resume, rewind, restart, raise events, purge and the like. Off by default, so that an agent can only read. These tools are not marked read-only (and the ones that delete or stop something are marked destructive), so that VS Code can ask before an agent calls them. Takes effect for backends started after the change (detach and attach the Task Hub)."
                 }
             }
         }
@@ -462,7 +479,7 @@
         "@eslint/js": "10.0.1",
         "@types/mocha": "10.0.10",
         "@types/node": "22.20.7",
-        "@types/vscode": "1.100.0",
+        "@types/vscode": "1.101.0",
         "@types/yauzl": "3.4.0",
         "@vscode/test-cli": "0.0.15",
         "@vscode/test-electron": "3.1.0",

@@ -15,6 +15,7 @@ List/monitor/debug your Azure Durable Functions inside VsCode.
 * Cleanup deleted Durable Entities - **Command Palette -> Durable Functions Monitor: Clean Entity Storage...**
 * Observe all Task Hubs in your Azure Subscription and connect to them - **Durable Functions Monitor activity bar icon -> DURABLE FUNCTIONS**
 * Delete Task Hubs - **Command Palette -> Delete Task Hub...**
+* Ask GitHub Copilot about your Task Hubs - every Task Hub you attach to is an MCP server in Copilot's agent mode (`Durable Functions Monitor: <hub>`), with nothing to configure. See [Agents](#agents).
 
 See the [complete list of features in our wiki](https://github.com/microsoft/DurableFunctionsMonitor/wiki#features).
 
@@ -113,6 +114,17 @@ The last node of the tree, **Setup**, checks what the backend needs from your ma
 * **Storage emulator**: the ports the extension looks for the emulator on, and whether something is listening there. A click opens **Configure Storage Emulator...**, which asks for the port of the blob service (the queue and the table are expected on the two after it, which is how Azurite numbers them) and tells you how to start Azurite there, if it is not running.
 
 The toolbar of the view has a gear for the settings of this extension. Its `...` menu has **Configure Storage Emulator...**, **Download Azure Functions Core Tools** and **Show Log**.
+
+## Agents
+
+Every Task Hub the extension is attached to is also an MCP server that VS Code hands to GitHub Copilot (and to any other agent in VS Code), the way the extensions of other databases do: no `mcp.json`, no token. It appears as **Durable Functions Monitor: <hub>** in the agent's tools once the Task Hub is attached, and goes away when it is detached. Ask Copilot "which orchestrations failed in the last hour, and why?" and it lists them, reads their histories and timelines, and groups the failures, through the same backend the monitor's page uses.
+
+By default the agents can only read. Two settings decide more:
+
+* `durableFunctionsMonitor.mcp.enabled` (default `true`): `false` offers no MCP servers.
+* `durableFunctionsMonitor.mcp.writeTools` (default `false`): `true` also gives the agents the tools that change a Task Hub - start, terminate, suspend, resume, rewind, restart, raise events, purge. A machine setting, so a workspace cannot turn it on.
+
+Both apply to backends started after the change: detach and attach the Task Hub. The tools are listed in the [backend's README](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents). This needs VS Code 1.101 or later; in an editor without the API the monitor works as before, without the MCP servers.
 
 ## Prerequisites
 

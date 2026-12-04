@@ -10,5 +10,11 @@ namespace DurableFunctionsMonitor.DotNetIsolated
     internal class OperationKindAttribute : Attribute
     {
         public OperationKind Kind { get; set; }
+
+        /// <summary>
+        /// The Function is called by agents rather than by DfMon's own page (the MCP endpoint): a call that
+        /// carries 'Authorization: Bearer' needs no XSRF token. See Auth.ValidateIdentityAndGetUserAsync.
+        /// </summary>
+        public bool BearerSkipsXsrf { get; set; }
     }
 }

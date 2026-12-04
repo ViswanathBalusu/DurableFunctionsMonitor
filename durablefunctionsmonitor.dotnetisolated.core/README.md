@@ -92,6 +92,8 @@ This package is the reference implementation, backing a plain Azure Storage Task
 | `DFM_NONCE` | set to `i_sure_know_what_i_am_doing` to disable authentication entirely (local development only) |
 | `DFM_MODE` | `ReadOnly` hides every write action; anything else (or unset) is normal read/write mode |
 | `DFM_DANGEROUS_OPERATIONS_ENABLED` | `true` allows Replay and Restart in place, which rewrite Task Hub storage and re-execute work that already ran |
+| `DFM_MCP_ENABLED` | `false` turns the MCP server off (it answers `404`); on otherwise. See [MCP server for agents](#mcp-server-for-agents) |
+| `DFM_MCP_WRITE_TOOLS_ENABLED` | `true` also gives agents the tools that change a Task Hub (start, terminate, purge, ...). Off by default: agents can only read |
 | `DFM_AUDIT_ENABLED` | `true` records every write and dangerous call into the `{hub}DfmAudit` table, which the Activity screen and the `/audit` endpoint read |
 | `DFM_CLIENT_CONFIG` | a JSON object with the UI's defaults, injected into `index.html` - for example `{"dfmTheme":"glass","theme":"dark","showTimeAs":"Local"}`. `dfmTheme` is one of `iris` (the default), `jade`, `ember`, `mono`, `poster`, `riso`, `memphis`, `blueprint`, `hazard`, `glass`, `neu`; the other keys are listed in [docs/ui.md](../docs/ui.md) |
 | `DFM_STATS_CAP` | how many instance rows `/stats` and `/failures` scan before answering `partial: true` instead of scanning further (default 50000) |
@@ -107,6 +109,39 @@ Two flags in the host's own `AzureWebJobsFeatureFlags` list switch a storage sho
 |---|---|
 | `DfMonDisableInstancesTableScan` | the Instances screen lists its instances through the Durable Task client again, instead of reading the `{hub}Instances` table itself (as PartitionKey ranges side by side, and without the inputs and outputs it does not show). The list is the same either way; through the client it is slower on a large Task Hub. Other storage providers always list through the client, or through their own `extensionPoints.ListInstancesRoutine` |
 | `DfMonDisableNewParentIdResolutionAlgorithm` | the parent of an instance whose own row and history do not name one is not searched for in the `{hub}History` table |
+
+## MCP server for agents
+
+Every Task Hub DfMon serves is also an [MCP](https://modelcontextprotocol.io) server, so that an agent (GitHub Copilot, Claude, any MCP client) can look at it the way the UI does:
+
+```
+POST https://<your-app>/durable-functions-monitor/a/p/i/--<hubName>/mcp
+```
+
+(`<connName>-<hubName>` instead of `--<hubName>` for a named connection, as everywhere in the API.) It is stateless Streamable HTTP: it speaks the `2026-07-28` revision of the protocol (`server/discover`, the per-request `_meta`, the `Mcp-Method` and `Mcp-Name` headers) and answers `initialize` from clients of the 2025 revisions, without ever handing out a session.
+
+The tools are the API's routes, run in-process: what a tool answers is what the UI would have been answered, with the same filters, the same provider extension points and the same errors (a failed call is a tool result with `isError: true` and the API's status and message).
+
+* Always: `get_task_hub_info`, `list_task_hubs`, `list_orchestrations`, `get_orchestration`, `get_orchestration_history`, `get_orchestration_children`, `get_orchestration_timeline`, `get_orchestration_input_events`, `suggest_instance_ids`, `list_entities`, `get_stats`, `get_failures`, `get_storage_health`, `get_audit_log` - each one only when `/about` says the storage provider can do it.
+* With `DFM_MCP_WRITE_TOOLS_ENABLED=true` (`settings.McpWriteToolsEnabled`), and not in read-only mode: `start_orchestration`, `terminate_orchestration`, `suspend_orchestration`, `resume_orchestration`, `rewind_orchestration`, `restart_orchestration`, `purge_orchestration`, `raise_event`, `set_custom_status`, `batch_operation`, `purge_history`, `clean_entity_storage`, `update_input_and_rewind`.
+* With `DFM_DANGEROUS_OPERATIONS_ENABLED=true` as well: `restart_in_place`, `replay_from_event`.
+
+Deleting a Task Hub is never a tool. A caller gets in the way a person does: a read-only role reads, every write is authorized again for what it is and goes into the audit log (`DFM_AUDIT_ENABLED`) under the route the UI would have used. An agent sends a Microsoft Entra ID access token as `Authorization: Bearer <token>`, issued by `WEBSITE_AUTH_OPENID_ISSUER` for the `WEBSITE_AUTH_CLIENT_ID` audience (the app registration of your Easy Auth); a call with a bearer token needs no XSRF token, and a call from a browser page of another origin is refused (`403`). For example, in VS Code's `.vscode/mcp.json`:
+
+```json
+{
+  "inputs": [ { "id": "dfmToken", "type": "promptString", "description": "Access token for DfMon", "password": true } ],
+  "servers": {
+    "dfmon-orders": {
+      "type": "http",
+      "url": "https://my-app.azurewebsites.net/durable-functions-monitor/a/p/i/--OrdersHub/mcp",
+      "headers": { "Authorization": "Bearer ${input:dfmToken}" }
+    }
+  }
+}
+```
+
+The VS Code extension needs none of this: it gives VS Code an MCP server for every Task Hub it is attached to by itself.
 
 ## Editing an instance's inputs
 

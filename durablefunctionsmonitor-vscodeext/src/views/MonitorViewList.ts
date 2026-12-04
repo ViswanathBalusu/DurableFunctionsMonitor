@@ -16,6 +16,7 @@ import { TaskHubsCollector } from '../azure/TaskHubsCollector';
 import type { FunctionGraphList } from '../functionGraph/FunctionGraphList';
 import { Settings } from '../Settings';
 import type { Log } from '../logging';
+import type { AttachedTaskHub } from '../mcp/mcpServers';
 
 // Represents all MonitorViews created so far
 export class MonitorViewList {
@@ -27,6 +28,8 @@ export class MonitorViewList {
         private _dotnet: DotnetRuntimeService,
         private _getSubscriptionForConnectionString: (connString: string) => Promise<AzureSubscription | undefined>,
         private _onViewStatusChanged: () => void,
+        // Told when a Task Hub gets a view, loses it, or its backend starts or stops
+        private _onAttachedTaskHubsChanged: () => void,
         private _log: Log) {
     }
 
@@ -63,6 +66,8 @@ export class MonitorViewList {
         );
 
         this._monitorViews[connSettings.hashKey] = monitorView;
+        this._onAttachedTaskHubsChanged();
+
         return monitorView;
     }
 
@@ -112,11 +117,29 @@ export class MonitorViewList {
         return createLocalProject(projectPath, this._log).getStorageConnectionSettings(defaultTaskHubName);
     }
 
+    // The Task Hubs that have a view, with what their backends say about themselves
+    getAttachedTaskHubs(): AttachedTaskHub[] {
+
+        return Object.values(this._monitorViews).map(view => {
+
+            const connSettings = view.storageConnectionSettings;
+            const backend = this.getBackend(connSettings);
+
+            return {
+                hubName: connSettings.hubName,
+                connString: connSettings.storageConnString,
+                backendUrl: backend?.backendUrl ?? '',
+                nonce: backend?.backendCommunicationNonce ?? ''
+            };
+        });
+    }
+
     // Stops all backend processes and closes all views
     cleanup(): Promise<any> {
 
         Object.keys(this._monitorViews).map(k => this._monitorViews[k].cleanup());
         this._monitorViews = {};
+        this._onAttachedTaskHubsChanged();
 
         const backends = this._backends;
         this._backends = {};
@@ -137,6 +160,7 @@ export class MonitorViewList {
                 delete this._monitorViews[key];
             }
         }
+        this._onAttachedTaskHubsChanged();
 
         // Stopping background process(es) with this conn string
 
@@ -166,6 +190,7 @@ export class MonitorViewList {
                 delete this._monitorViews[key];
             }
         }
+        this._onAttachedTaskHubsChanged();
 
         // Stopping background process
         const backendProcess = this._backends[connSettings.hashKeyForBackend];
@@ -223,7 +248,8 @@ export class MonitorViewList {
                 (storageConnString, schemaName, taskHubs) => this._connStringRepo.saveTaskHubs(storageConnString, schemaName, taskHubs),
                 this._coreTools,
                 this._dotnet,
-                this._log
+                this._log,
+                this._onAttachedTaskHubsChanged
             );
 
             this._backends[connSettings.hashKeyForBackend] = backendProcess;

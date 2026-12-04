@@ -101,6 +101,14 @@ itself - tables, the large-message container, the queues and which worker holds 
 partition; and, with `DFM_AUDIT_ENABLED`, every write anyone made through the monitor: who, what,
 which instance, how it went.
 
+### Agents, too
+
+Every task hub is also an MCP server (`.../a/p/i/--{hub}/mcp`), so GitHub Copilot, Claude or any other agent
+can list instances, read histories and timelines and group failures through the same API the page uses -
+reading by default, changing things only when an operator turns that on, and audited like a person. The VS Code
+extension hands its attached task hubs to Copilot by itself. See
+[MCP server for agents](durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents).
+
 ### Eleven themes, and one keyboard
 
 ![Command palette](readme/screenshots/dfm-command-palette.png)

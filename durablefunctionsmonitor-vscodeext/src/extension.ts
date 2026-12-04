@@ -8,6 +8,9 @@ import { DotnetRuntimeService } from './backend/DotnetRuntimeService';
 import { CoreToolsService } from './coreTools/CoreToolsService';
 import { FunctionGraphList } from './functionGraph/FunctionGraphList';
 import type { Log } from './logging';
+import { registerMcpServerProvider } from './mcp/McpServerProvider';
+import { describeMcpServers, type McpServerDescription } from './mcp/mcpServers';
+import { Settings } from './Settings';
 import { SetupService } from './setup/SetupService';
 import { MonitorTreeDataProvider } from './views/MonitorTreeDataProvider';
 
@@ -15,6 +18,9 @@ import { MonitorTreeDataProvider } from './views/MonitorTreeDataProvider';
 // no way to read from the outside.
 export type ExtensionTestApi = {
     treeDataProvider: MonitorTreeDataProvider;
+
+    // The MCP servers the provider gives VsCode now (VsCode has no way to list what a provider gave it)
+    mcpServers: () => McpServerDescription[];
 };
 
 let monitorTreeDataProvider: MonitorTreeDataProvider | undefined;
@@ -63,6 +69,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionTestApi {
         vscode.debug.onDidStartDebugSession(() => treeProvider.handleOnDebugSessionStarted()),
 
         vscode.window.registerTreeDataProvider('durableFunctionsMonitorTreeView', treeProvider),
+
+        // Every attached Task Hub is an MCP server for the agents of VsCode, with nothing to configure
+        registerMcpServerProvider(treeProvider, log),
 
         register('durable-functions-monitor.signInToAzure',
             async () => {
@@ -150,7 +159,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionTestApi {
             (item) => treeProvider.forgetConnectionString(item)),
     );
 
-    return { treeDataProvider: treeProvider };
+    return {
+        treeDataProvider: treeProvider,
+        mcpServers: () => describeMcpServers(treeProvider.getAttachedTaskHubs(), Settings().mcpEnabled)
+    };
 }
 
 // Stops the backends (and everything they started), and closes the views. VsCode waits for this to finish, but not for long.

@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, test } from 'vitest';
 
+import { McpServerDefinitionProviderId } from '../../src/constants';
 import { SettingsDefaults } from '../../src/settingsDefaults';
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'));
@@ -35,7 +36,7 @@ describe('settings', () => {
     test('a workspace cannot choose what is run: the paths to executables and the backend are machine settings', () => {
 
         // A folder somebody else made must not be able to point the extension to a program of its own just by being opened
-        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries', 'backendBaseUrl', 'coreTools.download']) {
+        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries', 'backendBaseUrl', 'coreTools.download', 'mcp.writeTools']) {
             expect(properties[`durableFunctionsMonitor.${name}`].scope, name).toBe('machine');
         }
     });
@@ -81,6 +82,14 @@ describe('the manifest', () => {
     test('does not list activation events VsCode generates from the contributions', () => {
 
         expect((manifest.activationEvents as string[]).filter(e => e.startsWith('onCommand:') || e.startsWith('onView:'))).toEqual([]);
+    });
+
+    test('contributes the MCP server definition provider the code registers', () => {
+
+        expect(manifest.contributes.mcpServerDefinitionProviders.map((p: { id: string }) => p.id)).toEqual([McpServerDefinitionProviderId]);
+
+        // The API it needs came with VsCode 1.101, and a typings package newer than the engine would not be packaged
+        expect(manifest.engines.vscode).toBe(`^${manifest.devDependencies['@types/vscode']}`);
     });
 
     test('is packaged from the bundle, which exists after a build', () => {

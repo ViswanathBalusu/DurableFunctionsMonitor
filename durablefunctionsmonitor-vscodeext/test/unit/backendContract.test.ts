@@ -49,6 +49,27 @@ describe('The contract with the backend', () => {
         }
     });
 
+    test('the MCP server is where the backend serves it, and the MCP variables are the ones the backend reads', () => {
+
+        // Route = Globals.ApiRoutePrefix + McpToolRunner.McpRouteSuffix, which is "/mcp"
+        const endpoint = readBackendSource('Functions/McpEndpoint.cs');
+        expect(endpoint).toMatch(/Route\s*=\s*Globals\.ApiRoutePrefix\s*\+\s*McpToolRunner\.McpRouteSuffix\b/);
+
+        const runner = readBackendSource('Common/Mcp/McpToolRunner.cs');
+        const suffix = /McpRouteSuffix\s*=\s*"([^"]+)"/.exec(runner)?.[1];
+        expect(suffix).toBe(SharedConstants.McpRouteSuffix);
+
+        const globals = readBackendSource('Common/Globals.cs');
+        for (const variable of [SharedConstants.McpEnabledEnvironmentVariableName, SharedConstants.McpWriteToolsEnvironmentVariableName]) {
+            expect(globals, `Globals.cs does not know ${variable}`).toContain(`"${variable}"`);
+        }
+
+        // DfmSettings reads them as the extension writes them: 'true' and 'false'
+        const settings = readBackendSource('Common/DfmSettings.cs');
+        expect(settings).toMatch(/McpEnabled\s*=\s*!string\.Equals\(\w+\?\.Trim\(\),\s*"false"/);
+        expect(settings).toMatch(/McpWriteToolsEnabled\s*=\s*string\.Equals\(\w+\?\.Trim\(\),\s*"true"/);
+    });
+
     test('the MSSQL variables are the ones the MSSQL package reads', () => {
 
         const mssql = fs.readFileSync(path.join(mssqlFolder, 'ExtensionMethods.cs'), 'utf8');

@@ -26,7 +26,7 @@ function record(event) {
     }
 }
 
-record({ event: 'start', pid: process.pid, port, cwd: process.cwd(), storage: process.env.AzureWebJobsStorage, workerRuntime: process.env.FUNCTIONS_WORKER_RUNTIME, hasNonce: !!nonce });
+record({ event: 'start', pid: process.pid, port, cwd: process.cwd(), storage: process.env.AzureWebJobsStorage, workerRuntime: process.env.FUNCTIONS_WORKER_RUNTIME, hasNonce: !!nonce, mcpEnabled: process.env.DFM_MCP_ENABLED, mcpWriteTools: process.env.DFM_MCP_WRITE_TOOLS_ENABLED });
 
 // What func prints while it starts: a little noise on stderr is normal
 console.log('Azure Functions Core Tools (fake)');

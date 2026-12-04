@@ -15,5 +15,7 @@ export const SettingsDefaults = {
     storageEmulatorConnectionString: 'AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;DefaultEndpointsProtocol=http;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;QueueEndpoint=http://127.0.0.1:10001/devstoreaccount1;TableEndpoint=http://127.0.0.1:10002/devstoreaccount1;',
     showTimeAs: 'UTC' as 'UTC' | 'Local',
     showWhenDebugSessionStarts: false,
-    taskHubsDiscoveryMode: 'Default' as 'Default' | 'Do not use Storage keys' | 'Do not use Azure account'
+    taskHubsDiscoveryMode: 'Default' as 'Default' | 'Do not use Storage keys' | 'Do not use Azure account',
+    'mcp.enabled': true,
+    'mcp.writeTools': false
 };

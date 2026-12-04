@@ -20,13 +20,26 @@ export function getHubNameWithoutSchema(hubName: string): string {
     return slashPos < 0 ? hubName : hubName.substring(slashPos + 1);
 }
 
+// What the backend's MCP server offers to the agents of this VsCode (the settings under durableFunctionsMonitor.mcp)
+export type McpOptions = {
+    enabled: boolean;
+    writeTools: boolean;
+};
+
+// The MCP server is there, and it only reads, unless the settings say otherwise
+export const DefaultMcpOptions: McpOptions = { enabled: true, writeTools: false };
+
 // Prepares the set of environment variables a backend process is started with
-export function buildBackendEnvironment(baseEnv: NodeJS.ProcessEnv, connSettings: StorageConnectionSettings, nonce: string): NodeJS.ProcessEnv {
+export function buildBackendEnvironment(baseEnv: NodeJS.ProcessEnv, connSettings: StorageConnectionSettings, nonce: string, mcp: McpOptions = DefaultMcpOptions): NodeJS.ProcessEnv {
 
     // Important to inherit the context from VsCode, so that globally installed tools can be found
     const env: NodeJS.ProcessEnv = { ...baseEnv };
 
     env[SharedConstants.NonceEnvironmentVariableName] = nonce;
+
+    // Always set, so that what the user's own shell has does not decide what agents may do
+    env[SharedConstants.McpEnabledEnvironmentVariableName] = mcp.enabled ? 'true' : 'false';
+    env[SharedConstants.McpWriteToolsEnvironmentVariableName] = mcp.enabled && mcp.writeTools ? 'true' : 'false';
 
     // Also setting AzureWebJobsSecretStorageType to 'files', so that the backend doesn't need Azure Storage
     env['AzureWebJobsSecretStorageType'] = 'files';

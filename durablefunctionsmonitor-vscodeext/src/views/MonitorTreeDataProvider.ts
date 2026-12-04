@@ -24,9 +24,11 @@ import type { Log } from '../logging';
 import { SettingsSection } from '../constants';
 import { SetupSettings, type SetupService } from '../setup/SetupService';
 import { type SetupRow, SetupCommands } from '../setup/rows';
+import type { AttachedTaskHub } from '../mcp/mcpServers';
+import type { AttachedTaskHubSource } from '../mcp/McpServerProvider';
 
 // Root object in the hierarchy. Also serves data for the TreeView.
-export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.TreeItem>, vscode.Disposable {
+export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.TreeItem>, vscode.Disposable, AttachedTaskHubSource {
 
     constructor(
         private _azureProvider: VSCodeAzureSubscriptionProvider,
@@ -46,6 +48,7 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
             dotnet,
             (connString) => this.getSubscriptionForGivenConnectionString(connString),
             () => this._onDidChangeTreeData.fire(undefined),
+            () => this._onDidChangeAttachedTaskHubs.fire(),
             this._log);
 
         this._resourcesFolderPath = this._context.asAbsolutePath('resources');
@@ -54,6 +57,7 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
 
         this._disposables.push(
             this._onDidChangeTreeData,
+            this._onDidChangeAttachedTaskHubs,
 
             // What the tree shows depends on who is signed in, and on whether the workspace is trusted
             this._azureProvider.onDidSignIn(() => this.refresh()),
@@ -833,6 +837,14 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
 
     private _onDidChangeTreeData: vscode.EventEmitter<vscode.TreeItem | undefined> = new vscode.EventEmitter<vscode.TreeItem | undefined>();
     readonly onDidChangeTreeData: vscode.Event<vscode.TreeItem | undefined> = this._onDidChangeTreeData.event;
+
+    // The Task Hubs of this window, for the MCP servers VsCode gives its agents (see McpServerProvider.ts)
+    private _onDidChangeAttachedTaskHubs = new vscode.EventEmitter<void>();
+    readonly onDidChangeAttachedTaskHubs: vscode.Event<void> = this._onDidChangeAttachedTaskHubs.event;
+
+    getAttachedTaskHubs(): AttachedTaskHub[] {
+        return this._monitorViews.getAttachedTaskHubs();
+    }
 
     private _hostJsonWatchers: { [path: string]: vscode.FileSystemWatcher } = {};
 
