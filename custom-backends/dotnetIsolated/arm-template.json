@@ -77,7 +77,7 @@
                         "[resourceId('Microsoft.Web/sites', parameters('functionAppName'))]"
                     ],
                     "properties": {
-                        "RepoUrl": "https://github.com/microsoft/DurableFunctionsMonitor",
+                        "RepoUrl": "https://github.com/ViswanathBalusu/DurableFunctionsMonitor",
                         "branch": "main",
                         "IsManualIntegration": true
                     }

@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The History tab's paging (E5-S1-T1). The backend answers one page at a time and reports no total,

@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // What the Purge instance history dialog holds (E6-S2-T2), ported from React's

@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The sequence diagram of one orchestration, as data (E5-S5-T1). A port of React's

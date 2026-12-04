@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';

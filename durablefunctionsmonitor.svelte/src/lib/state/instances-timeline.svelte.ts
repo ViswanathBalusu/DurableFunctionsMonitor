@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Instances screen's Timeline view (React `ResultsGanttDiagramTabState`): the same filter the

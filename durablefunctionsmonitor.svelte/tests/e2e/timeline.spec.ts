@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Timeline tab and the Summary column against the real host (E8-S5-T1): the lanes computed from

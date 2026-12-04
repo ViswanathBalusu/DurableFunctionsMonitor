@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Starting an orchestration. The dialog is opened from the Instances title row, from `?start=1`,

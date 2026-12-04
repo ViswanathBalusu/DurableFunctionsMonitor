@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Stands in for 'func start' in the tests of FuncHost. Run as:  node fakeBackend.cjs <mode> <port> [file]

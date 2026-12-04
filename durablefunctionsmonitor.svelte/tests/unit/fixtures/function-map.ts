@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The hub of ScreenFunctions.dc.html L83-L96: three triggers, two orchestrators, one

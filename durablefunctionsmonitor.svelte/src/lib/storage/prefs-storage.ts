@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // PrefsStorage (contracts §8): user preferences (theme, mode, density, ...) are never written to

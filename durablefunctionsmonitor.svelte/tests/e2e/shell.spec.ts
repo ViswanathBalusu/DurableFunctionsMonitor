@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The shell, against the real host and the seeded hub (E3-S2-T4): what E2 built, proven end to end

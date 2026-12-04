@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Global Vitest setup, loaded once per test file via vite.config.ts `test.setupFiles`

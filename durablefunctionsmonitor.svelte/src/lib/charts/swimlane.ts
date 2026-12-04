@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Turning times into the percentages the swimlane's CSS positions bars with. Pure, so the arithmetic

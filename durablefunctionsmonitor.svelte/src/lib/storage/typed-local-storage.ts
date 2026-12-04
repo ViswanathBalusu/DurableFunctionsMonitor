@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Port of durablefunctionsmonitor.react/src/states/ITypedLocalStorage.ts and TypedLocalStorage.ts

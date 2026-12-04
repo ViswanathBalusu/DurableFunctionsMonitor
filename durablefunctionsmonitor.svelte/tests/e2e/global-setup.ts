@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Seeds the task hub every spec runs against, before Playwright starts the host (E3-S2-T3). The

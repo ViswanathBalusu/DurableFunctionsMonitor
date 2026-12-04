@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // What a file system of some platform refuses in a name (all of them together, so that a file saved on one can be opened on another).

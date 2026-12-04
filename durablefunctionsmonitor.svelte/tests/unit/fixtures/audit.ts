@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenActivity.dc.html: the audit trail of the writes and dangerous operations someone ran

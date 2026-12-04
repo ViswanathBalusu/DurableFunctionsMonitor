@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The extension's menu commands (E2-S6-T3). VS Code sends them through the same bridge the HTTP

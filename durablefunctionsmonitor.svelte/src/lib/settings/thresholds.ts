@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The "Needs attention" thresholds as the Settings screen types them (E6-S3-T1). The mockup shows

@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenInstances.dc.html L189-L203: the nine orchestrations and two entities the Instances table

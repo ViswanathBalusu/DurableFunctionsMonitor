@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The hub picker (E3-S2-T4). Authentication is off through DFM_NONCE, so what is left of the login

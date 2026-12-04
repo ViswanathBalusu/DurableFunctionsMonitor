@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The columns of the History table (ScreenInstance.dc.html L130-L141). The cells themselves are

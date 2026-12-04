@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Failures screen's state (contracts §7). One call - `/failures` (B3) - which the backend has

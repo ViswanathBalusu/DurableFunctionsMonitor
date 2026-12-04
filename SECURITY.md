@@ -1,41 +1,29 @@
-<!-- BEGIN MICROSOFT SECURITY.MD V0.0.5 BLOCK -->
+# Security
 
-## Security
+This project is a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), maintained independently.
+It is not a Microsoft project, and Microsoft's security response center does not handle its vulnerabilities.
 
-Microsoft takes the security of our software products and services seriously, which includes all source code repositories managed through our GitHub organizations, which include [Microsoft](https://github.com/Microsoft), [Azure](https://github.com/Azure), [DotNet](https://github.com/dotnet), [AspNet](https://github.com/aspnet), [Xamarin](https://github.com/xamarin), and [our GitHub organizations](https://opensource.microsoft.com/).
+## Reporting a vulnerability
 
-If you believe you have found a security vulnerability in any Microsoft-owned repository that meets [Microsoft's definition of a security vulnerability](https://docs.microsoft.com/en-us/previous-versions/tn-archive/cc751383(v=technet.10)), please report it to us as described below.
+Please do not report security vulnerabilities through public GitHub issues, discussions or pull requests.
 
-## Reporting Security Issues
+Report them privately with GitHub's **Report a vulnerability** form on the
+[Security tab of this repository](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/security/advisories/new). If the form is not available, open an
+issue that asks for a private contact, without any details of the problem.
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+Please include what you can of:
 
-Instead, please report them to the Microsoft Security Response Center (MSRC) at [https://msrc.microsoft.com/create-report](https://msrc.microsoft.com/create-report).
+* the kind of issue (for example authentication bypass, cross-site scripting, injection),
+* the version of the package, the VS Code extension or the container image,
+* the configuration it needs (authentication mode, `DFM_*` settings, storage provider),
+* the steps to reproduce it, and a proof of concept if you have one,
+* what an attacker could do with it.
 
-If you prefer to submit without logging in, send email to [secure@microsoft.com](mailto:secure@microsoft.com).  If possible, encrypt your message with our PGP key; please download it from the [Microsoft Security Response Center PGP Key page](https://www.microsoft.com/en-us/msrc/pgp-key-msrc).
+## Supported versions
 
-You should receive a response within 24 hours. If for some reason you do not, please follow up via email to ensure we received your original message. Additional information can be found at [microsoft.com/msrc](https://www.microsoft.com/msrc). 
+Security fixes go into the latest release of the NuGet packages, the VS Code extension and the container images.
 
-Please include the requested information listed below (as much as you can provide) to help us better understand the nature and scope of the possible issue:
+## Problems in Microsoft's products
 
-  * Type of issue (e.g. buffer overflow, SQL injection, cross-site scripting, etc.)
-  * Full paths of source file(s) related to the manifestation of the issue
-  * The location of the affected source code (tag/branch/commit or direct URL)
-  * Any special configuration required to reproduce the issue
-  * Step-by-step instructions to reproduce the issue
-  * Proof-of-concept or exploit code (if possible)
-  * Impact of the issue, including how an attacker might exploit the issue
-
-This information will help us triage your report more quickly.
-
-If you are reporting for a bug bounty, more complete reports can contribute to a higher bounty award. Please visit our [Microsoft Bug Bounty Program](https://microsoft.com/msrc/bounty) page for more details about our active programs.
-
-## Preferred Languages
-
-We prefer all communications to be in English.
-
-## Policy
-
-Microsoft follows the principle of [Coordinated Vulnerability Disclosure](https://www.microsoft.com/en-us/msrc/cvd).
-
-<!-- END MICROSOFT SECURITY.MD BLOCK -->
+A vulnerability in Azure Functions, Durable Functions, the Durable Task Framework or any other Microsoft
+product is Microsoft's to fix: report it to the [Microsoft Security Response Center](https://msrc.microsoft.com/create-report).

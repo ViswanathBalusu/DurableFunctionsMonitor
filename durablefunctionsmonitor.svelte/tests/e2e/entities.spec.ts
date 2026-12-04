@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Entities screen against the real host (E10-S3-T1): the entities `/entities` (B4) lists with

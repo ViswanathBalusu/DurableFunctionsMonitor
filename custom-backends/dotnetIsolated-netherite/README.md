@@ -1,5 +1,7 @@
 # Durable Functions Monitor .Net Isolated for Netherite
 
+> **Independent fork.** This project is a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), maintained independently. It is not affiliated with, endorsed by or supported by Microsoft. Report problems with it [here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues), not to Microsoft.
+
 Custom Durable Functions Monitor .NET Isolated backend project to be used with [Netherite Provider](https://microsoft.github.io/durabletask-netherite/#/).
 
 ## How to run locally

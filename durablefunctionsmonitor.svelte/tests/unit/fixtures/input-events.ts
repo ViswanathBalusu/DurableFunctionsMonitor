@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Inputs tab (docs/plans/input-events-restart-rewind-replay.md §4): the two inputs an

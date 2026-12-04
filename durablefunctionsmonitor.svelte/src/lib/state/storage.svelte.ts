@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Storage screen's state (contracts §7). One call - `GET /storage` (B4) - which reports the task

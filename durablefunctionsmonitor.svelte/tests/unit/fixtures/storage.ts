@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenStorage.dc.html: what GET /storage reports about the hub - its taskhub.json, its four

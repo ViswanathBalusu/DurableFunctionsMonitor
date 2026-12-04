@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Every DTO the backend speaks, transcribed from docs/plans/svelte-rewrite/00-shared-contracts.md §6.

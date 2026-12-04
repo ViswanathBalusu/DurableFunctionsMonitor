@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // `/spans` turned into the lanes the Timeline tab draws (ScreenInstance.dc.html L300-L310, design

@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // What each bulk confirm says, word for word from ScreenInstances.dc.html L243-L248. The wording is

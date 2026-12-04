@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The peeked row (contracts §7). A peek is an overlay over whatever list the user is reading, so it

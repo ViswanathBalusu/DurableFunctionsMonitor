@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The rows the bulk bar acts on (contracts §7). Shared by Instances and by the groups of the

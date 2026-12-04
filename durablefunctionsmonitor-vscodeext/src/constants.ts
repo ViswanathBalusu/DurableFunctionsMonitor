@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Everything the extension and the backend have to agree on. test/unit/backendContract.test.ts reads the

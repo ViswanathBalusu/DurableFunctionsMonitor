@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenInstance.dc.html: the workspace of order-2026-09-04-000913, its stored input and the

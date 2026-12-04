@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The accessibility pass (E12-S3-T2): axe-core over every screen and every overlay, in both modes

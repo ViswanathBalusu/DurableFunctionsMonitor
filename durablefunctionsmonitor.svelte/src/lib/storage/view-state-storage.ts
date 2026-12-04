@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ViewStateStorage (contracts §8): filters, tab, ordering and hidden columns per screen, so links

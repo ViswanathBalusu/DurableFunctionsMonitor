@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The instance workspace against the real host and the seeded hub (E5-S9-T1): the header, the tabs

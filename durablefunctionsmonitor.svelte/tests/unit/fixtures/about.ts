@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The DTO fixtures (E3-S1-T2) are the mockups' own content, typed: the same instance ids, names,

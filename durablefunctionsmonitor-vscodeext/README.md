@@ -2,7 +2,9 @@
 
 List/monitor/debug your Azure Durable Functions inside VsCode.
 
-![image](https://user-images.githubusercontent.com/5447190/148266774-fab07560-17bd-4022-947d-137719109f67.png)
+> **Independent fork.** This project is a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), maintained independently. It is not affiliated with, endorsed by or supported by Microsoft. Report problems with it [here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues), not to Microsoft.
+
+![Overview](https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-overview.png)
 
 ## Features
 
@@ -17,7 +19,7 @@ List/monitor/debug your Azure Durable Functions inside VsCode.
 * Delete Task Hubs - **Command Palette -> Delete Task Hub...**
 * Ask GitHub Copilot about your Task Hubs - every Task Hub you attach to is an MCP server in Copilot's agent mode (`Durable Functions Monitor: <hub>`), with nothing to configure. See [Agents](#agents).
 
-See the [complete list of features in our wiki](https://github.com/microsoft/DurableFunctionsMonitor/wiki#features).
+See the [complete tour of the UI](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md).
 
 ## The monitoring UI
 
@@ -44,65 +46,54 @@ The first time you open a Task Hub, the monitor starts its backend, and for that
 * Your currently opened project, if it is an Azure Functions project (and the workspace is [trusted](https://code.visualstudio.com/docs/editor/workspace-trust): the connection strings of `local.settings.json` are not read from a workspace that is not).
 * Local Storage Emulator, if it is running. On Windows, Hyper-V and WSL may reserve the default Azurite ports (10000-10002) for themselves, and then Azurite fails with `EACCES`. Start it on other ports, and tell the extension which: **Durable Functions Monitor: Configure Storage Emulator...** (also in the `...` menu of the view, and under the emulator when it lists nothing) asks for the first port and writes the `durableFunctionsMonitor.storageEmulatorConnectionString` setting for you.
 
-In addition to that you can also connect to arbitrary Storage accounts or Microsoft SQL Server/Azure SQL databases. Either click on ![image](https://user-images.githubusercontent.com/5447190/216996327-8a31e4cf-9446-4302-b147-f85fb0a85b9c.png)
- button or use `Attach to Task Hub...` command. You will be asked for a Connection String (it can be either Azure Storage or Microsoft SQL Server connection string) and a Task Hub name to connect to. The entered Connection Strings are persisted with [VsCode SecretStorage API](https://code.visualstudio.com/api/references/vscode-api#SecretStorage) (On Windows you should be able to see them in Windows Credential Manager). 
+In addition to that you can also connect to arbitrary Storage accounts or Microsoft SQL Server/Azure SQL databases. Either click the plug button in the title bar of the view (**Attach to Task Hub...**) or use `Attach to Task Hub...` command. You will be asked for a Connection String (it can be either Azure Storage or Microsoft SQL Server connection string) and a Task Hub name to connect to. The entered Connection Strings are persisted with [VsCode SecretStorage API](https://code.visualstudio.com/api/references/vscode-api#SecretStorage) (On Windows you should be able to see them in Windows Credential Manager). 
 
 ### Listing Orchestrations/Durable Entities
 
 To connect to a Task Hub just click on it. This shows the main page with all Orchestrations/Durable Entities in that Task Hub:
 
-<img src="https://user-images.githubusercontent.com/5447190/217001085-7a4fc4fa-1983-4c2e-8e11-d7648a570cd4.png" width="600px" style="display:block; margin:auto"/>
+<img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instances.png" width="600px" style="display:block; margin:auto"/>
 
 The list of instances is filterable/searchable/sortable/scrollable with infinite scroll. Other ways to visualize search results are:
 * **Time Histogram**:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217002540-bfa70639-2631-4c0d-b4cf-994097b3c1c9.png" width="600px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instances-histogram.png" width="600px" style="display:block; margin:auto"/>
 
 * **Gantt Chart**:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217002828-26ec711d-b744-44f6-bb1e-a7bb5fac263f.png" width="600px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instances-timeline.png" width="600px" style="display:block; margin:auto"/>
 
-* **Interactive (clickable) [Functions Graph](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-generate-and-use-Function-Graphs)**:
+* **Interactive (clickable) Functions Graph** ([how to publish a function map](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-generate-and-use-Function-Graphs), in the original project's wiki):
 
-  <img src="https://user-images.githubusercontent.com/5447190/217003248-0de23654-4e24-4a4d-9666-4e82ef38471c.png" width="600px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-functions.png" width="600px" style="display:block; margin:auto"/>
 
 ### Monitoring/managing Orchestration/Durable Entity instances
 
 Clicking on an Orchestration/Entity instance show its **Details** page:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217006475-f3453bdc-95c6-4fb2-80c4-33cff6504863.png" width="600px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instance-timeline.png" width="600px" style="display:block; margin:auto"/>
 
 Orchestration's Execution History can be observed in form of:
 
 * **Filterable List**:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217007314-3b1263ec-570a-4eb9-9b86-9fb011e72587.png" width="500px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instance-history.png" width="500px" style="display:block; margin:auto"/>
 
 * **Sequence Diagram**:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217007695-b35a309d-602a-4388-b2e9-b2f46b873636.png" width="500px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instance-sequence.png" width="500px" style="display:block; margin:auto"/>
 
-* **Gantt Chart**:
+* **Interactive (clickable) Functions Graph**, with the path this instance took:
 
-  <img src="https://user-images.githubusercontent.com/5447190/217007915-f953ff4c-5c13-425e-9b1e-213b3f3c6ba3.png" width="500px" style="display:block; margin:auto"/>
+  <img src="https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-instance-graph.png" width="500px" style="display:block; margin:auto"/>
 
-* **Interactive (clickable) [Functions Graph](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-generate-and-use-Function-Graphs)**:
+To **Suspend/Resume/Restart/Rewind/Terminate/Raise Event/Set Custom Status/Purge** an instance use the relevant buttons in the header of the instance.
 
-  <img src="https://user-images.githubusercontent.com/5447190/217008072-ca5cf05c-712e-48a3-b77b-b163bf04ece7.png" width="500px" style="display:block; margin:auto"/>
-
-To **Suspend/Resume/Restart/Rewind/Terminate/Raise Event/Set Custom Status/Purge** an instance use the relevant buttons:
-
-  <img src="https://user-images.githubusercontent.com/5447190/217009843-49bda21b-1ea4-49e9-a123-96b4aa0de939.png" width="500px" style="display:block; margin:auto"/>
-
-It is also possible to create/configure custom details tabs using [Liquid templates](https://shopify.github.io/liquid/). [Learn here how to do that](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-create-custom-Orchestration%5CEntity-status-tabs-with-Liquid-Templates).
+It is also possible to create/configure custom details tabs using [Liquid templates](https://shopify.github.io/liquid/). [Learn here how to do that](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-create-custom-Orchestration%5CEntity-status-tabs-with-Liquid-Templates) (a page of the original project's wiki, which still applies).
 
 ### Other tools
 
-To **Purge Orchestration History/Clean Entity Storage/Delete a Task Hub** right-click on a Task Hub:
-
-  <img src="https://user-images.githubusercontent.com/5447190/217011829-a2a06871-648e-4434-bcf3-2f7508fe996e.png" width="300px" style="display:block; margin:auto"/>
-
-and follow the flow.
+To **Purge Orchestration History/Clean Entity Storage/Delete a Task Hub** right-click on a Task Hub in the **DURABLE FUNCTIONS** view, and follow the flow.
 
 
 ### Setup

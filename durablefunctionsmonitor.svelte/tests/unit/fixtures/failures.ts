@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenFailures.dc.html L79-L95: failures grouped by orchestrator and error signature, the largest

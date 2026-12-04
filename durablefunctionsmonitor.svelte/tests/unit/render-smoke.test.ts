@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Named test for E3-S1-T1 (docs/plans/svelte-rewrite/E3-test-harness.md).

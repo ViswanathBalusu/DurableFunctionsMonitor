@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Entities screen's state (contracts §7). Two ways to the same table: `GET /entities` (B4), which

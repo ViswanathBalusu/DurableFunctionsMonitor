@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Overview screen against the real host (E7-S4-T1): the tiles over the seeded hub, the lists

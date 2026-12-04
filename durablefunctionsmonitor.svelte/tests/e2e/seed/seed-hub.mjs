@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 /**

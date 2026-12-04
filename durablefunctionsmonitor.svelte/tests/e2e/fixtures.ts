@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // What every spec needs and nothing more (E3-S2-T3). Authentication is off through DFM_NONCE, so

@@ -1,11 +1,12 @@
 # Support
 
-## How to file issues and get help  
+## How to file issues and get help
 
-This project uses [GitHub Issues](https://github.com/microsoft/DurableFunctionsMonitor/issues) to track bugs and feature requests. Please search the existing 
-issues before filing new issues to avoid duplicates.  For new issues, file your bug or 
-feature request as a new Issue.
+This project uses [GitHub Issues](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues) to track bugs and feature requests. Please search the
+existing issues before filing a new one to avoid duplicates. For security problems, see [SECURITY.md](SECURITY.md).
 
-## Microsoft Support Policy  
+## Support policy
 
-Support for this **PROJECT or PRODUCT** is limited to the resources listed above.
+This project is maintained independently, on a best-effort basis. It is a fork of
+[microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor) and is not supported by Microsoft: please do not
+contact Microsoft support about it.

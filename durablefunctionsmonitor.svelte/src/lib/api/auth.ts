@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The AAD half of signing in, a port of React's LoginState MSAL code onto @azure/msal-browser 5.

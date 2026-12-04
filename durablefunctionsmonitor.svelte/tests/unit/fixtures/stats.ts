@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenOverview.dc.html and ScreenFunctions.dc.html: the totals, the histogram bins and the

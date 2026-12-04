@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Signing in, in the browser (contracts §7). A port of React's LoginState: ask the backend how it

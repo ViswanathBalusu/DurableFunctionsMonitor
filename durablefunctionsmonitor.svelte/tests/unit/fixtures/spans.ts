@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenInstance.dc.html L89-L98 as `/spans` reports it: four orchestrator episodes, three payment

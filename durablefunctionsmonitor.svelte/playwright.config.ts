@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The end-to-end suite runs against the real standalone host on Azurite (E3-S2-T3): the seeded task

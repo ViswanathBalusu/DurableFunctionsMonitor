@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // One function per row of the endpoint table in docs/plans/svelte-rewrite/00-shared-contracts.md §6.

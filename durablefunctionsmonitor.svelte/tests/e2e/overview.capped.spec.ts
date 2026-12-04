@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Overview screen against the host whose scan is capped at a handful of rows (E7-S4-T1). A

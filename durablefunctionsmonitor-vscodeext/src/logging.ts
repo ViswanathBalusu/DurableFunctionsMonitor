@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Where a line of the log goes. The modules that do not need VsCode (and are tested without it) take one of these.

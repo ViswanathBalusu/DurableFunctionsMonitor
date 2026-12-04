@@ -1,9 +1,9 @@
-# Microsoft Open Source Code of Conduct
+# Code of Conduct
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+This project follows the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-Resources:
+Unacceptable behaviour can be reported privately to the maintainer of this repository through
+[GitHub](https://github.com/ViswanathBalusu). Every report is reviewed and kept confidential.
 
-- [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/)
-- [Microsoft Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/)
-- Contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with questions or concerns
+This project is maintained independently and is not a Microsoft project, so Microsoft's code of
+conduct contacts do not handle reports about it.

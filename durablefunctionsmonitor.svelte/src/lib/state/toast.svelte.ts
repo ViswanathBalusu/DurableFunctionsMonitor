@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The one toast the app shows at a time (DFM App.dc.html L303-L308). A success says what happened

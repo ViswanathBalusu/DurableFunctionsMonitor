@@ -3,6 +3,8 @@
 
 A monitoring/debugging UI tool for Azure Durable Functions
 
+> **Independent fork.** This project is a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), maintained independently. It is not affiliated with, endorsed by or supported by Microsoft. Report problems with it [here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues), not to Microsoft.
+
 [Azure Durable Functions](https://docs.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview) provide an easy and elegant way of building cloud-native Reliable Stateful Services in the Serverless world. The only thing that's missing so far is a UI for monitoring, managing and debugging your orchestration instances. This project tries to bridge the gap.
 
 [<img alt="Nuget" src="https://img.shields.io/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=current%20version">](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)  [![main-build](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml/badge.svg)](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml)
@@ -134,12 +136,12 @@ More screens, the keyboard map, the capability matrix and every setting: [docs/u
 
 You can run this tool: 
 * [as a VsCode extension](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined).
-* [as a Standalone service](https://github.com/microsoft/DurableFunctionsMonitor/wiki/How-to-run-DfMon-in-Standalone-mode).
+* [as a Standalone service](durablefunctionsmonitor.dotnetisolated), or from the [container images](https://github.com/ViswanathBalusu?tab=packages&repo_name=DurableFunctionsMonitor).
 * ["Injected" into your .NET Isolated Function](durablefunctionsmonitor.dotnetisolated.core#durablefunctionsmonitordotnetisolatedcore).
 
 "Injected" DfMon can only be injected into a .NET Isolated Function project. All other DfMon incarnations work with any platforms/programming languages supported by Durable Task Framework.
 
-See [detailed instructions in our Wiki](https://github.com/microsoft/DurableFunctionsMonitor/wiki).
+Every screen, setting and environment variable of this version is described in [docs/ui.md](docs/ui.md). The original project's [wiki](https://github.com/microsoft/DurableFunctionsMonitor/wiki) still explains some setups in more depth (authentication, function maps, custom tabs); it belongs to Microsoft's project and describes its versions, not this fork.
 
 ## Contents of this repo
 
@@ -151,22 +153,20 @@ See [detailed instructions in our Wiki](https://github.com/microsoft/DurableFunc
 
 ## Contributing
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
-Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
-the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
+Issues and pull requests are welcome [in this repository](https://github.com/ViswanathBalusu/DurableFunctionsMonitor). There is no contributor license
+agreement: what you contribute is licensed under the [MIT license](LICENSE), like the rest of the project.
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md); security problems are reported
+privately, as [SECURITY.md](SECURITY.md) describes.
 
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide
-a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions
-provided by the bot. You will only need to do this once across all repos using our CLA.
+## Where this comes from
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+This project started as a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor) (MIT), and is
+maintained independently of it and of Microsoft. The UI is a new Svelte application written for this
+fork; the backend and the VS Code extension grew out of the original project's code and keep its
+copyright notice in the files that come from it ([LICENSE](LICENSE)).
 
 ## Trademarks
 
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft 
-trademarks or logos is subject to and must follow 
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.
+Microsoft, Azure, Azure Functions, Durable Functions and Visual Studio Code are trademarks of the
+Microsoft group of companies. They are named here only to say what this tool works with; their use
+does not imply sponsorship or endorsement by Microsoft. Other trademarks belong to their owners.

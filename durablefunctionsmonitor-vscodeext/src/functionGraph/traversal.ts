@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // A binding of a function, in the shape of function.json: 'type' and 'direction', plus whatever else the binding has

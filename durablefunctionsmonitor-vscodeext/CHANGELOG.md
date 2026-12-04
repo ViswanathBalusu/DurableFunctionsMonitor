@@ -1,5 +1,8 @@
 # Change Log
 
+Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
+[microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
+
 # Version 7.0.0
 
 - **The NuGet packages target .NET 11 as well as .NET 10.** Each package now has a `lib/net10.0` and a `lib/net11.0` assembly, with the dependencies of each, so a Function App on .NET 11 gets DfMon compiled for it. The backends inside the extension, the container images and the package root stay on .NET 10, which is the long-term support release; all of the backend tests run on both.
@@ -121,6 +124,8 @@
 
 - Screens and buttons are now driven by the capabilities the backend reports from `/about`, so a custom backend (MSSQL, Netherite) hides what its provider cannot do instead of failing the call.
 - The full tour, the keyboard map, the capability matrix and every setting: [docs/ui.md](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md).
+
+# Before the fork: releases of microsoft/DurableFunctionsMonitor
 
 # Version 6.8.1
 

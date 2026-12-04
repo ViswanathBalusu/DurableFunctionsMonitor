@@ -1,5 +1,7 @@
 # Durable Functions Monitor on .Net Isolated
 
+> **Independent fork.** This project is a fork of [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), maintained independently. It is not affiliated with, endorsed by or supported by Microsoft. Report problems with it [here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/issues), not to Microsoft.
+
 Custom Durable Functions Monitor backend project, configured to run as a .NET Isolated Function.
 
 ## How to run locally

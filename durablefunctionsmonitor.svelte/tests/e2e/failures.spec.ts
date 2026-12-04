@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The Failures screen against the real host (E9-S4-T1): the groups `/failures` (B3) makes out of the

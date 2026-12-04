@@ -30,7 +30,7 @@
         },
         "applicationPackageUrl": {
             "type": "string",
-            "defaultValue": "https://www.nuget.org/api/v2/package/DurableFunctionsMonitor.DotNetIsolated.MsSql",
+            "defaultValue": "https://www.nuget.org/api/v2/package/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql",
             "metadata": {
                 "description": "The DFM app will be deployed from this package (ZIP-file or Nuget package). You can override this URL, if you wish."
             }

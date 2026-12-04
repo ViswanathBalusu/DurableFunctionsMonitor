@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // ScreenInstance.dc.html L311-L325: the 31 history rows of order-2026-09-04-000913, of which the

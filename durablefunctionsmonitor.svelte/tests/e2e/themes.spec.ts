@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The theme QA matrix (E12-S3-T3, family-aware since E13-S1-T3): every screen worth looking at, in

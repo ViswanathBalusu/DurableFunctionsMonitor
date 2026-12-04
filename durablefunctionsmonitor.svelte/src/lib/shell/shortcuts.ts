@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // The keyboard map of contracts §13, as one listener on the window (DFM App.dc.html L289-L302).

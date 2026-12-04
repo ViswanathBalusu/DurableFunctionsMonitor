@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Which colour a history row's spine gets (ScreenInstance.dc.html L133). The spine is the only thing

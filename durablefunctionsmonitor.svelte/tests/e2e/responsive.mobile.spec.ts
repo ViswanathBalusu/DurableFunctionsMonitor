@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 // Below 768px the side nav is gone and the bottom nav is the whole navigation (contracts §14).
