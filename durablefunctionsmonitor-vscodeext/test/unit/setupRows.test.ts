@@ -10,7 +10,9 @@ import { SetupCommands, describeCoreTools, describeDotnet, describeEmulator, get
 
 const v = (major: number, minor: number, patch: number) => ({ major, minor, patch });
 const runtime = (major: number, minor: number, patch: number, name = 'Microsoft.NETCore.App'): DotnetRuntime => ({ name, version: v(major, minor, patch) });
-const needs10: FrameworkRequirement = { name: 'Microsoft.NETCore.App', version: v(10, 0, 0) };
+const needs10: FrameworkRequirement[] = [{ name: 'Microsoft.NETCore.App', version: v(10, 0, 0) }];
+// What a backend on ASP.NET Core asks for (the DfMon backends are)
+const needsAspNet10: FrameworkRequirement[] = [...needs10, { name: 'Microsoft.AspNetCore.App', version: v(10, 0, 0) }];
 
 describe('describeCoreTools', () => {
 
@@ -66,23 +68,33 @@ describe('getDotnetStatus', () => {
 
     test('is ok when the runtime that is asked for is installed, and names the newest of its major version', () => {
 
-        expect(getDotnetStatus(needs10, [runtime(8, 0, 1), runtime(10, 0, 3), runtime(10, 0, 13)])).toEqual({ kind: 'ok', needed: '10.0', found: '10.0.13' });
+        expect(getDotnetStatus(needs10, [runtime(8, 0, 1), runtime(10, 0, 3), runtime(10, 0, 13)])).toEqual({ kind: 'ok', framework: 'Microsoft.NETCore.App', needed: '10.0', found: '10.0.13' });
     });
 
     test('is missing when only another major version is installed, and lists what is', () => {
 
-        expect(getDotnetStatus(needs10, [runtime(8, 0, 1), runtime(9, 0, 5)])).toEqual({ kind: 'missing', needed: '10.0', installed: ['9.0.5', '8.0.1'] });
+        expect(getDotnetStatus(needs10, [runtime(8, 0, 1), runtime(9, 0, 5)])).toEqual({ kind: 'missing', framework: 'Microsoft.NETCore.App', needed: '10.0', installed: ['9.0.5', '8.0.1'] });
     });
 
     test('does not take the desktop or the ASP.NET runtime for the one that is asked for', () => {
 
         expect(getDotnetStatus(needs10, [runtime(10, 0, 13, 'Microsoft.AspNetCore.App'), runtime(10, 0, 13, 'Microsoft.WindowsDesktop.App')]))
-            .toEqual({ kind: 'missing', needed: '10.0', installed: [] });
+            .toEqual({ kind: 'missing', framework: 'Microsoft.NETCore.App', needed: '10.0', installed: [] });
+    });
+
+    test('reports on the ASP.NET Core runtime for a backend on ASP.NET Core, and wants both', () => {
+
+        expect(getDotnetStatus(needsAspNet10, [runtime(10, 0, 13), runtime(10, 0, 13, 'Microsoft.AspNetCore.App')]))
+            .toEqual({ kind: 'ok', framework: 'Microsoft.AspNetCore.App', needed: '10.0', found: '10.0.13' });
+
+        // The .NET runtime alone is not enough
+        expect(getDotnetStatus(needsAspNet10, [runtime(10, 0, 13), runtime(8, 0, 1, 'Microsoft.AspNetCore.App')]))
+            .toEqual({ kind: 'missing', framework: 'Microsoft.AspNetCore.App', needed: '10.0', installed: ['8.0.1'] });
     });
 
     test('says there is no dotnet when there is none to ask', () => {
 
-        expect(getDotnetStatus(needs10, undefined)).toEqual({ kind: 'no-dotnet', needed: '10.0' });
+        expect(getDotnetStatus(needs10, undefined)).toEqual({ kind: 'no-dotnet', framework: 'Microsoft.NETCore.App', needed: '10.0' });
     });
 
     test('lists what there is when the backend does not say what it needs', () => {
@@ -95,24 +107,30 @@ describe('describeDotnet', () => {
 
     test('is fine when the runtime is there', () => {
 
-        expect(describeDotnet({ kind: 'ok', needed: '10.0', found: '10.0.13' })).toMatchObject({ icon: 'ok', description: '10.0.13 (the backend needs 10.0)' });
+        expect(describeDotnet({ kind: 'ok', framework: 'Microsoft.NETCore.App', needed: '10.0', found: '10.0.13' }))
+            .toMatchObject({ icon: 'ok', description: '10.0.13 (the backend needs .NET 10.0)', tooltip: 'Microsoft.NETCore.App' });
+        expect(describeDotnet({ kind: 'ok', framework: 'Microsoft.AspNetCore.App', needed: '10.0', found: '10.0.15' }))
+            .toMatchObject({ icon: 'ok', description: '10.0.15 (the backend needs ASP.NET Core 10.0)', tooltip: 'Microsoft.AspNetCore.App' });
     });
 
     test('sends a missing runtime to the download page of its version', () => {
 
-        const row = describeDotnet({ kind: 'missing', needed: '10.0', installed: ['9.0.5'] });
+        const row = describeDotnet({ kind: 'missing', framework: 'Microsoft.NETCore.App', needed: '10.0', installed: ['9.0.5'] });
 
         expect(row.icon).toBe('warning');
         expect(row.description).toBe('.NET 10.0 is needed, found 9.0.5');
         expect(row.command).toEqual({ command: SetupCommands.openDotnetDownload, arguments: ['10.0'] });
+
+        expect(describeDotnet({ kind: 'missing', framework: 'Microsoft.AspNetCore.App', needed: '10.0', installed: [] }).description)
+            .toBe('ASP.NET Core 10.0 is needed, none found');
     });
 
     test('says when there is no dotnet at all', () => {
 
-        const row = describeDotnet({ kind: 'no-dotnet', needed: '10.0' });
+        const row = describeDotnet({ kind: 'no-dotnet', framework: 'Microsoft.NETCore.App', needed: '10.0' });
 
         expect(row.description).toBe('.NET 10.0 is needed, and there is no dotnet on this machine');
-        expect(describeDotnet({ kind: 'no-dotnet' }).command?.arguments).toEqual([]);
+        expect(describeDotnet({ kind: 'no-dotnet', framework: 'Microsoft.NETCore.App' }).command?.arguments).toEqual([]);
     });
 });
 

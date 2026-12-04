@@ -37,7 +37,7 @@ This package is the reference implementation, backing a plain Azure Storage Task
 * Initialize by calling **.UseDurableFunctionMonitor()** extension method during your Function's startup, like this:
    ```
   var host = new HostBuilder()
-      .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) => {
+      .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) => {
 
           workerAppBuilder.UseDurableFunctionsMonitor();
 
@@ -45,11 +45,13 @@ This package is the reference implementation, backing a plain Azure Storage Task
       .Build();
    ```
 
+   DfMon's HTTP functions run on the [ASP.NET Core integration](https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide#aspnet-core-integration) of the isolated worker, which this package brings along (`Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore`): build the host with `ConfigureFunctionsWebApplication`, not `ConfigureFunctionsWorkerDefaults`. Your own HTTP functions keep working as they are, `HttpRequestData` and `HttpResponseData` included. The app then runs on the ASP.NET Core shared framework (`Microsoft.AspNetCore.App`), which the Azure Functions .NET isolated container images include. With `ConfigureFunctionsWorkerDefaults` the Functions SDK's analyzer may stop the build (`AZFW0014`); a host that runs that way serves the UI and the API, and its MCP endpoint answers `500` with what to change.
+
 
    By default all settings are read from env variables ([the settings and environment variables of this version](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md#settings-and-environment-variables) are supported), but those can be programmatically (re)configured like this:
    ```
    var host = new HostBuilder()
-       .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) => {
+       .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) => {
    
            workerAppBuilder.UseDurableFunctionsMonitor((settings, extensionPoints) => 
            {
@@ -120,7 +122,7 @@ Every Task Hub DfMon serves is also an [MCP](https://modelcontextprotocol.io) se
 POST https://<your-app>/durable-functions-monitor/a/p/i/--<hubName>/mcp
 ```
 
-(`<connName>-<hubName>` instead of `--<hubName>` for a named connection, as everywhere in the API.) It is stateless Streamable HTTP: it speaks the `2026-07-28` revision of the protocol (`server/discover`, the per-request `_meta`, the `Mcp-Method` and `Mcp-Name` headers) and answers `initialize` from clients of the 2025 revisions, without ever handing out a session.
+(`<connName>-<hubName>` instead of `--<hubName>` for a named connection, as everywhere in the API.) It is served by the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk) (`ModelContextProtocol.AspNetCore`), as stateless Streamable HTTP: it speaks the `2026-07-28` revision of the protocol (`server/discover`, the per-request `_meta`, the `Mcp-Method` and `Mcp-Name` headers) and answers `initialize` from clients of the 2025 revisions, without ever handing out a session.
 
 The tools are the API's routes, run in-process: what a tool answers is what the UI would have been answered, with the same filters, the same provider extension points and the same errors (a failed call is a tool result with `isError: true` and the API's status and message).
 

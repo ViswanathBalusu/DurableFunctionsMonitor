@@ -101,7 +101,7 @@ To **Purge Orchestration History/Clean Entity Storage/Delete a Task Hub** right-
 The last node of the tree, **Setup**, checks what the backend needs from your machine and says what it found, one row each:
 
 * **Azure Functions Core Tools**: which one would run the backend (the one your settings point to, the one the extension downloaded, or one that is installed), or that there is none. A click on the row downloads them.
-* **.NET runtime**: whether the .NET the backend was built for is installed. A click opens its download page.
+* **.NET runtime**: whether the runtimes the backend was built for are installed: .NET, and ASP.NET Core, which the backend runs on. A click opens their download page.
 * **Storage emulator**: the ports the extension looks for the emulator on, and whether something is listening there. A click opens **Configure Storage Emulator...**, which asks for the port of the blob service (the queue and the table are expected on the two after it, which is how Azurite numbers them) and tells you how to start Azurite there, if it is not running.
 
 The toolbar of the view has a gear for the settings of this extension. Its `...` menu has **Configure Storage Emulator...**, **Download Azure Functions Core Tools** and **Show Log**.
@@ -129,7 +129,7 @@ The backend the monitor starts for you is an Azure Functions app, built for .NET
 
   The `durableFunctionsMonitor.coreTools.download` setting says what happens when there is none: `always` (the default), `prompt` (ask first) or `never`.
 
-* The **.NET 10 runtime**. If it is missing, the monitor says so, and offers to install it with the [.NET Install Tool](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.vscode-dotnet-runtime) extension, which keeps it apart from the .NET of your machine.
+* The **ASP.NET Core 10 runtime** (it brings the .NET 10 runtime along). If it is missing, the monitor says so, and offers to install it with the [.NET Install Tool](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.vscode-dotnet-runtime) extension, which keeps it apart from the .NET of your machine.
 
 Signing in to Azure, to list the Task Hubs of your subscriptions, uses the Microsoft sign-in that is built into VsCode. No other extension is needed.
 

@@ -3,7 +3,7 @@
 
 import * as path from 'path';
 
-import { type DotnetRuntime, type FrameworkRequirement, isRequirementMet } from './dotnetRuntime';
+import { type DotnetRuntime, type FrameworkRequirement, areRequirementsMet, getFrameworkTitle, getMainRequirement, isRequirementMet } from './dotnetRuntime';
 import { formatVersion } from './versions';
 
 // What deciding about the .NET runtime needs from the outside
@@ -12,9 +12,9 @@ export type DotnetResolverDeps = {
     // The runtimes a dotnet has. Without a path: the one that is on PATH. Undefined, when there is no such dotnet.
     listRuntimes: (dotnetPath?: string) => Promise<DotnetRuntime[] | undefined>;
 
-    // Gets a dotnet that has the runtime, installing it if needed (the .NET Install Tool does that). Returns the path to it,
+    // Gets a dotnet that has the runtimes, installing them if needed (the .NET Install Tool does that). Returns the path to it,
     // or undefined, when that is not possible (the tool is not there, the user said no, the download failed).
-    acquire?: (requirement: FrameworkRequirement) => Promise<string | undefined>;
+    acquire?: (requirements: FrameworkRequirement[]) => Promise<string | undefined>;
 
     // The environment the backend is going to be started in
     env: NodeJS.ProcessEnv;
@@ -28,19 +28,21 @@ export type DotnetResolution =
     // It is not, and cannot be had
     | { status: 'missing', message: string };
 
-// Makes sure that the machine has the .NET runtime a backend was built for
-export async function resolveDotnetRuntime(requirement: FrameworkRequirement | undefined, deps: DotnetResolverDeps): Promise<DotnetResolution> {
+// Makes sure that the machine has the .NET runtimes a backend was built for (all of them: the .NET runtime, and the
+// ASP.NET Core runtime for a backend on ASP.NET Core)
+export async function resolveDotnetRuntime(requirements: FrameworkRequirement[] | undefined, deps: DotnetResolverDeps): Promise<DotnetResolution> {
 
     // Nothing is asked: a self-contained backend carries its runtime
-    if (!requirement) {
+    const main = getMainRequirement(requirements ?? []);
+    if (!requirements || !main) {
         return { status: 'ok', env: {} };
     }
 
-    const wanted = `${requirement.name} ${requirement.version.major}.${requirement.version.minor}.${requirement.version.patch}`;
+    const describe = (r: FrameworkRequirement) => `${r.name} ${r.version.major}.${r.version.minor}.${r.version.patch}`;
 
     // The dotnet the user has
     const onPath = await deps.listRuntimes();
-    if (!!onPath && isRequirementMet(onPath, requirement)) {
+    if (!!onPath && areRequirementsMet(onPath, requirements)) {
         return { status: 'ok', env: {} };
     }
 
@@ -51,21 +53,28 @@ export async function resolveDotnetRuntime(requirement: FrameworkRequirement | u
         const dotnetPath = path.join(root, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
         const inRoot = await deps.listRuntimes(dotnetPath);
 
-        if (!!inRoot && isRequirementMet(inRoot, requirement)) {
+        if (!!inRoot && areRequirementsMet(inRoot, requirements)) {
             return { status: 'ok', env: {} };
         }
     }
 
-    deps.log?.(`.NET runtime ${wanted} was not found${onPath ? ` (installed: ${onPath.filter(r => r.name === requirement.name).map(r => formatVersion(r.version)).join(', ') || 'none of it'})` : ' (there is no dotnet on PATH)'}.`);
+    if (!onPath) {
+        deps.log?.(`.NET runtime ${requirements.map(describe).join(' and ')} was not found (there is no dotnet on PATH).`);
+    } else {
+        for (const requirement of requirements.filter(r => !isRequirementMet(onPath, r))) {
+            const installed = onPath.filter(r => r.name === requirement.name).map(r => formatVersion(r.version)).join(', ');
+            deps.log?.(`.NET runtime ${describe(requirement)} was not found (installed: ${installed || 'none of it'}).`);
+        }
+    }
 
     // One more way: let somebody install it
-    const acquired = await deps.acquire?.(requirement);
+    const acquired = await deps.acquire?.(requirements);
 
     if (acquired) {
 
         const runtimes = await deps.listRuntimes(acquired);
 
-        if (!!runtimes && isRequirementMet(runtimes, requirement)) {
+        if (!!runtimes && areRequirementsMet(runtimes, requirements)) {
 
             const folder = path.dirname(acquired);
             const pathVariable = deps.env['PATH'] !== undefined ? 'PATH' : (deps.env['Path'] !== undefined ? 'Path' : 'PATH');
@@ -80,12 +89,14 @@ export async function resolveDotnetRuntime(requirement: FrameworkRequirement | u
             };
         }
 
-        deps.log?.(`The dotnet that was provided (${acquired}) does not have ${wanted} either.`);
+        deps.log?.(`The dotnet that was provided (${acquired}) does not have ${requirements.map(describe).join(' and ')} either.`);
     }
+
+    const title = getFrameworkTitle(main.name);
 
     return {
         status: 'missing',
-        message: `The backend needs the .NET runtime ${requirement.version.major}.${requirement.version.minor}.${requirement.version.patch} (${requirement.name}), and it is not installed. ` +
-            `Install the .NET ${requirement.version.major} runtime from https://dotnet.microsoft.com/download/dotnet/${requirement.version.major}.0 and start the monitor again.`
+        message: `The backend needs the ${title} runtime ${main.version.major}.${main.version.minor}.${main.version.patch} (${main.name}), and it is not installed. ` +
+            `Install the ${title} ${main.version.major} runtime from https://dotnet.microsoft.com/download/dotnet/${main.version.major}.0 and start the monitor again.`
     };
 }

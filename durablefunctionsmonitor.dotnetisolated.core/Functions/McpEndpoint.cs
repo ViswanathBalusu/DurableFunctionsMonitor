@@ -12,7 +12,8 @@ namespace DurableFunctionsMonitor.DotNetIsolated
 {
     /// <summary>
     /// The MCP endpoint of a Task Hub: the monitor's screens and buttons as tools, for agents.
-    /// Stateless Streamable HTTP, MCP revision 2026-07-28 and the 2025 revisions before it (see McpProtocol).
+    /// Stateless Streamable HTTP, served by the official MCP C# SDK (see McpSdkServer), which speaks revision
+    /// 2026-07-28 and the 2025 revisions before it.
     /// Every tool is a DfMon API call made in-process (see McpTools), authorized and audited as that call.
     /// </summary>
     public class McpEndpoint : DfmFunctionBase
@@ -20,6 +21,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
         /// <summary>Made by the Functions host</summary>
         public McpEndpoint(DfmSettings dfmSettings, DfmExtensionPoints extensionPoints, ILoggerFactory loggerFactory) : base(dfmSettings, extensionPoints)
         {
+            this._loggerFactory = loggerFactory;
             this._logger = loggerFactory.CreateLogger<McpEndpoint>();
         }
 
@@ -42,9 +44,25 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                 return await req.ReturnStatus(HttpStatusCode.NotFound, $"The MCP endpoint is turned off ({EnvVariableNames.DFM_MCP_ENABLED})");
             }
 
-            if (!McpProtocol.IsOriginAllowed(GetHeader(req, "Origin"), req.Url, GetHeader(req, "X-Forwarded-Host")))
+            if (!McpOrigin.IsAllowed(GetHeader(req, "Origin"), req.Url, GetHeader(req, "X-Forwarded-Host")))
             {
                 return await req.ReturnStatus(HttpStatusCode.Forbidden, "Origin is not allowed");
+            }
+
+            // Stateless Streamable HTTP has no GET stream and no session to DELETE
+            if (!string.Equals(req.Method, "POST", StringComparison.OrdinalIgnoreCase))
+            {
+                var notAllowed = req.CreateResponse(HttpStatusCode.MethodNotAllowed);
+                notAllowed.Headers.Add("Allow", "POST");
+                return notAllowed;
+            }
+
+            // The MCP SDK serves an ASP.NET Core HttpContext, which the worker has with ConfigureFunctionsWebApplication only
+            var httpContext = context.GetHttpContext();
+            if (httpContext == null)
+            {
+                return await req.ReturnStatus(HttpStatusCode.InternalServerError,
+                    "The MCP endpoint needs the ASP.NET Core integration of the Functions worker: build the host with ConfigureFunctionsWebApplication() instead of ConfigureFunctionsWorkerDefaults()");
             }
 
             var mode = context.Items.TryGetValue(Globals.DfmModeContextValue, out var modeValue) && modeValue is DfmMode m ? m : this.Settings.Mode;
@@ -57,24 +75,11 @@ namespace DurableFunctionsMonitor.DotNetIsolated
                 Globals.GetVersion(),
                 GetInstructions(hubName, runner.HasWriteTools));
 
-            string body = string.Equals(req.Method, "POST", StringComparison.OrdinalIgnoreCase) ? await req.ReadAsStringAsync() : null;
+            await McpSdkServer.HandlePostAsync(httpContext, runner, server, this._loggerFactory);
 
-            var result = await McpProtocol.HandleAsync(req.Method, name => GetHeader(req, name), body, server, runner);
-
-            var response = req.CreateResponse((HttpStatusCode)result.Status);
-
-            if (result.Status == (int)HttpStatusCode.MethodNotAllowed)
-            {
-                response.Headers.Add("Allow", "POST");
-            }
-
-            if (result.Body != null)
-            {
-                response.Headers.Add("Content-Type", "application/json");
-                await response.WriteStringAsync(result.Body);
-            }
-
-            return response;
+            // The SDK has written the response into the HttpContext. A response of the ASP.NET Core integration is that
+            // HttpContext's response: returning one, untouched, tells the worker there is nothing more to write.
+            return req.CreateResponse();
         }
 
         internal static string GetInstructions(string hubName, bool hasWriteTools)
@@ -94,6 +99,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
             return req.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;
         }
 
+        private readonly ILoggerFactory _loggerFactory;
         private readonly ILogger _logger;
     }
 }

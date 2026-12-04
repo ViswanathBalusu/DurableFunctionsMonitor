@@ -72,11 +72,12 @@ namespace DurableFunctionsMonitor.DotNetIsolated.Netherite
         }
 
         /// <summary>
-        /// Configures Durable Functions Monitor endpoint
+        /// Configures the Functions worker with its ASP.NET Core integration (which DfMon's MCP endpoint needs),
+        /// and Durable Functions Monitor in it
         /// </summary>
         public static IHostBuilder UseDurableFunctionsMonitorWithNetheriteDurability(this IHostBuilder hostBuilder, Action<DfmSettings> optionsBuilder = null)
         {
-            return hostBuilder.ConfigureFunctionsWorkerDefaults((HostBuilderContext builderContext, IFunctionsWorkerApplicationBuilder builder) =>
+            return hostBuilder.ConfigureFunctionsWebApplication((HostBuilderContext builderContext, IFunctionsWorkerApplicationBuilder builder) =>
             {
                 builder.UseDurableFunctionsMonitorWithNetheriteDurability(optionsBuilder);
             });

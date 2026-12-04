@@ -38,7 +38,7 @@ The UI asks `/about` once and turns each screen and button on or off from what t
 * Initialize by calling **.UseDurableFunctionsMonitorWithNetheriteDurability()** extension method during your Function's startup, like this:
    ```
   var host = new HostBuilder()
-      .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) => {
+      .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) => {
 
           workerAppBuilder.UseDurableFunctionsMonitorWithNetheriteDurability();
 
@@ -46,11 +46,13 @@ The UI asks `/about` once and turns each screen and button on or off from what t
       .Build();
    ```
 
+   DfMon's HTTP functions run on the [ASP.NET Core integration](https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide#aspnet-core-integration) of the isolated worker, which this package brings along (`Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore`): build the host with `ConfigureFunctionsWebApplication`, not `ConfigureFunctionsWorkerDefaults`. Your own HTTP functions keep working as they are, `HttpRequestData` and `HttpResponseData` included. The app then runs on the ASP.NET Core shared framework (`Microsoft.AspNetCore.App`), which the Azure Functions .NET isolated container images include. With `ConfigureFunctionsWorkerDefaults` the Functions SDK's analyzer may stop the build (`AZFW0014`); a host that runs that way serves the UI and the API, and its MCP endpoint answers `500` with what to change.
+
 
    By default all settings are read from env variables ([the settings and environment variables of this version](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md#settings-and-environment-variables) are supported), but those can be programmatically (re)configured like this:
    ```
    var host = new HostBuilder()
-       .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) => {
+       .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) => {
    
            workerAppBuilder.UseDurableFunctionsMonitorWithNetheriteDurability((settings) => 
            {

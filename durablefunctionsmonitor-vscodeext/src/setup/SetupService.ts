@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as vscode from 'vscode';
 
-import { listDotnetRuntimes, readFrameworkRequirement } from '../backend/dotnetRuntime';
+import { listDotnetRuntimes, readFrameworkRequirements } from '../backend/dotnetRuntime';
 import { CoreToolsService } from '../coreTools/CoreToolsService';
 import { SettingsSection } from '../constants';
 import { Settings, UpdateSetting } from '../Settings';
@@ -95,9 +95,9 @@ export class SetupService {
     private async getDotnetStatus() {
 
         const folder = Settings().customPathToBackendBinaries || this._context.asAbsolutePath('backend');
-        const requirement = fs.existsSync(folder) ? readFrameworkRequirement(folder) : undefined;
+        const requirements = fs.existsSync(folder) ? readFrameworkRequirements(folder) : undefined;
 
-        return getDotnetStatus(requirement, await listDotnetRuntimes());
+        return getDotnetStatus(requirements, await listDotnetRuntimes());
     }
 
     private async check(id: SetupRow['id'], label: string, describe: () => Promise<SetupRow>): Promise<SetupRow> {

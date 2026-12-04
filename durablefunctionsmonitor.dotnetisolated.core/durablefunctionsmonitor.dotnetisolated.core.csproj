@@ -6,6 +6,11 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" Version="1.22.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.3.0" />
+    <!-- The ASP.NET Core integration of the isolated worker (the host calls ConfigureFunctionsWebApplication):
+         the MCP endpoint hands its HttpContext to the MCP SDK. It brings the Microsoft.AspNetCore.App framework. -->
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
+    <!-- The official MCP C# SDK: the protocol and the Streamable HTTP transport of the MCP endpoint -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
     <PackageReference Include="Azure.Data.Tables" Version="12.13.0" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageReference Include="Azure.Storage.Queues" Version="12.28.2" />

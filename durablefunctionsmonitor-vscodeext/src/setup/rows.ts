@@ -1,7 +1,7 @@
 // Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
-import { type DotnetRuntime, type FrameworkRequirement, isRequirementMet } from '../backend/dotnetRuntime';
+import { type DotnetRuntime, type FrameworkRequirement, NetCoreFramework, areRequirementsMet, getFrameworkTitle, getMainRequirement } from '../backend/dotnetRuntime';
 import { compareVersions, formatVersion } from '../backend/versions';
 import type { CoreToolsStatus } from '../coreTools/status';
 import { ConnStringUtils } from '../connections/ConnStringUtils';
@@ -86,29 +86,30 @@ export function describeCoreTools(status: CoreToolsStatus): SetupRow {
     }
 }
 
-// What the machine has of the .NET runtime that the backend was built for
+// What the machine has of the .NET runtime that the backend was built for. 'framework' is the one reported on: the ASP.NET Core
+// runtime for a backend on ASP.NET Core (it brings the .NET runtime along), the .NET runtime otherwise.
 export type DotnetStatus =
     // There is no dotnet to ask
-    | { kind: 'no-dotnet', needed?: string }
+    | { kind: 'no-dotnet', framework: string, needed?: string }
     // The backend's requirement is met by this one
-    | { kind: 'ok', needed: string, found: string }
+    | { kind: 'ok', framework: string, needed: string, found: string }
     // These are installed, and none of them is enough
-    | { kind: 'missing', needed: string, installed: string[] }
+    | { kind: 'missing', framework: string, needed: string, installed: string[] }
     // The requirement of the backend is not known (its folder is not there to be read), so these are what there is
     | { kind: 'unknown', installed: string[] };
 
-const FrameworkName = 'Microsoft.NETCore.App';
+export function getDotnetStatus(requirements: FrameworkRequirement[] | undefined, runtimes: DotnetRuntime[] | undefined): DotnetStatus {
 
-export function getDotnetStatus(requirement: FrameworkRequirement | undefined, runtimes: DotnetRuntime[] | undefined): DotnetStatus {
-
+    const requirement = getMainRequirement(requirements ?? []);
+    const framework = requirement?.name ?? NetCoreFramework;
     const needed = requirement ? `${requirement.version.major}.${requirement.version.minor}` : undefined;
 
     if (!runtimes) {
-        return { kind: 'no-dotnet', needed };
+        return { kind: 'no-dotnet', framework, needed };
     }
 
     const installed = runtimes
-        .filter(r => r.name === FrameworkName)
+        .filter(r => r.name === framework)
         .sort((a, b) => compareVersions(b.version, a.version))
         .map(r => formatVersion(r.version));
 
@@ -116,14 +117,14 @@ export function getDotnetStatus(requirement: FrameworkRequirement | undefined, r
         return { kind: 'unknown', installed };
     }
 
-    if (isRequirementMet(runtimes, requirement)) {
+    if (areRequirementsMet(runtimes, requirements ?? [])) {
 
         // The newest one of the major version that is asked for
         const found = installed.find(v => v.startsWith(`${requirement.version.major}.`)) ?? installed[0];
-        return { kind: 'ok', needed, found };
+        return { kind: 'ok', framework, needed, found };
     }
 
-    return { kind: 'missing', needed, installed };
+    return { kind: 'missing', framework, needed, installed };
 }
 
 export function describeDotnet(status: DotnetStatus): SetupRow {
@@ -135,19 +136,19 @@ export function describeDotnet(status: DotnetStatus): SetupRow {
     switch (status.kind) {
 
         case 'ok':
-            return { id: 'dotnet', label, icon: 'ok', description: `${status.found} (the backend needs ${status.needed})`, tooltip: 'Microsoft.NETCore.App' };
+            return { id: 'dotnet', label, icon: 'ok', description: `${status.found} (the backend needs ${getFrameworkTitle(status.framework)} ${status.needed})`, tooltip: status.framework };
 
         case 'missing':
             return {
                 id: 'dotnet', label, icon: 'warning',
-                description: `.NET ${status.needed} is needed, ${status.installed.length ? `found ${status.installed.join(', ')}` : 'none found'}`,
+                description: `${getFrameworkTitle(status.framework)} ${status.needed} is needed, ${status.installed.length ? `found ${status.installed.join(', ')}` : 'none found'}`,
                 tooltip: offer, command: { ...download, arguments: [status.needed] }
             };
 
         case 'no-dotnet':
             return {
                 id: 'dotnet', label, icon: 'warning',
-                description: status.needed ? `.NET ${status.needed} is needed, and there is no dotnet on this machine` : 'there is no dotnet on this machine',
+                description: status.needed ? `${getFrameworkTitle(status.framework)} ${status.needed} is needed, and there is no dotnet on this machine` : 'there is no dotnet on this machine',
                 tooltip: offer, command: { ...download, arguments: status.needed ? [status.needed] : [] }
             };
 

@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation.
+// Copyright (c) Viswanath Balusu.
 // Licensed under the MIT license.
 
 using Microsoft.Extensions.Hosting;
@@ -11,7 +12,7 @@ namespace Dfm.DotNetIsolatedMsSql
         private static void Main(string[] args)
         {
             var host = new HostBuilder()
-                .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) =>
+                .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) =>
                 {
                     workerAppBuilder.UseDurableFunctionsMonitorWithMsSqlDurability();
                 })

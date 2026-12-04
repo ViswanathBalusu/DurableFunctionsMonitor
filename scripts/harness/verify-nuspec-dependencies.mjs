@@ -169,11 +169,13 @@ for (const nuspec of nuspecs) {
 
   // NuGet allows either one flat list for every framework, or one <group> per framework (and then gives a consumer only
   // the group of the framework it picked - nothing falls back to another group's entries).
+  // Only the groups of <dependencies>: <frameworkReferences> has <group targetFramework> elements of its own.
+  const dependenciesXml = /<dependencies\b[^>]*>([\s\S]*?)<\/dependencies>/.exec(xml)?.[1] ?? '';
   const groups = new Map(
-    [...xml.matchAll(/<group\b([^>]*)>([\s\S]*?)<\/group>/g)]
+    [...dependenciesXml.matchAll(/<group\b([^>]*)>([\s\S]*?)<\/group>/g)]
       .map((m) => [(/\btargetFramework\s*=\s*"([^"]+)"/.exec(m[1])?.[1] ?? '').toLowerCase(), readDependencies(m[2])])
   );
-  const flat = groups.size ? undefined : readDependencies(xml);
+  const flat = groups.size ? undefined : readDependencies(dependenciesXml);
 
   // Every assembly has to be in the lib/ folder of each framework its project builds, and in no other
   const allAssemblies = [...new Set([...libByTfm.values()].flat())];

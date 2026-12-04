@@ -3,13 +3,16 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Security.Claims;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Azure.Data.Tables;
 using DurableFunctionsMonitor.DotNetIsolated;
 using DurableFunctionsMonitor.DotNetIsolated.Mcp;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.DurableTask.Client;
@@ -128,21 +131,11 @@ namespace durablefunctionsmonitor.dotnetisolated.core.integrationtests
         {
             parameters["_meta"] = new JsonObject
             {
-                [McpProtocol.ProtocolVersionMetaKey] = McpProtocol.ModernVersion,
-                [McpProtocol.ClientCapabilitiesMetaKey] = new JsonObject()
+                ["io.modelcontextprotocol/protocolVersion"] = ModernVersion,
+                ["io.modelcontextprotocol/clientCapabilities"] = new JsonObject()
             };
 
             var body = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = ++this._id, ["method"] = method, ["params"] = parameters };
-
-            var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                [McpProtocol.ProtocolVersionHeader] = McpProtocol.ModernVersion,
-                [McpProtocol.MethodHeader] = method
-            };
-            if (method == "tools/call")
-            {
-                headers[McpProtocol.NameHeader] = parameters["name"].GetValue<string>();
-            }
 
             var settings = new DfmSettings { DisableAuthentication = true };
             var extensionPoints = new DfmExtensionPoints();
@@ -151,15 +144,40 @@ namespace durablefunctionsmonitor.dotnetisolated.core.integrationtests
 
             var runner = new McpToolRunner(context, request, new RowsDurableTaskClient(this._hubName, this._hub), "-", this._hubName, settings, extensionPoints, DfmMode.Normal, NullLogger.Instance);
 
-            var response = await McpProtocol.HandleAsync("POST", h => headers.TryGetValue(h, out var v) ? v : null, body.ToJsonString(), new McpServerInfo("dfm", "DfMon", "1.0.0", "-"), runner);
+            // The POST as the worker's ASP.NET Core integration hands it to the endpoint, served by the MCP SDK
+            var httpContext = new DefaultHttpContext { RequestServices = context.InstanceServices };
+            httpContext.Request.Method = "POST";
+            httpContext.Request.ContentType = "application/json";
+            httpContext.Request.Headers.Accept = "application/json, text/event-stream";
+            httpContext.Request.Headers["MCP-Protocol-Version"] = ModernVersion;
+            httpContext.Request.Headers["Mcp-Method"] = method;
+            if (method == "tools/call")
+            {
+                httpContext.Request.Headers["Mcp-Name"] = parameters["name"].GetValue<string>();
+            }
+            httpContext.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body.ToJsonString()));
 
-            Assert.AreEqual(200, response.Status, response.Body);
+            var responseBody = new MemoryStream();
+            httpContext.Response.Body = responseBody;
 
-            var answer = JsonNode.Parse(response.Body);
-            Assert.IsNull(answer["error"], response.Body);
+            await McpSdkServer.HandlePostAsync(httpContext, runner, new McpServerInfo("dfm", "DfMon", "1.0.0", "-"), NullLoggerFactory.Instance);
+
+            string text = Encoding.UTF8.GetString(responseBody.ToArray());
+            Assert.AreEqual(200, httpContext.Response.StatusCode, text);
+
+            // A Streamable HTTP response: the answer is the data of the event that carries this request's id
+            var answer = text
+                .Split('\n')
+                .Where(line => line.StartsWith("data:", StringComparison.Ordinal))
+                .Select(line => JsonNode.Parse(line.Substring(5).Trim()))
+                .Single(message => message?["id"]?.GetValue<int>() == this._id);
+
+            Assert.IsNull(answer["error"], text);
 
             return answer["result"].AsObject();
         }
+
+        private const string ModernVersion = "2026-07-28";
 
         private string InstancesTable => this._hubName + "Instances";
         private string HistoryTable => this._hubName + "History";
@@ -216,7 +234,7 @@ namespace durablefunctionsmonitor.dotnetisolated.core.integrationtests
             private readonly RealTaskHub _hub;
         }
 
-        // The MCP request as it reaches the endpoint, minus the body (McpProtocol has that)
+        // The MCP request as the tool runner sees it, minus the body (the SDK reads that from the HttpContext)
         private sealed class PlainRequest : HttpRequestData
         {
             public PlainRequest(FunctionContext context, Uri url) : base(context)

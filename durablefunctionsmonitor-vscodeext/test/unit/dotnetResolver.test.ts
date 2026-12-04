@@ -7,8 +7,11 @@ import { describe, expect, test } from 'vitest';
 import { type DotnetResolverDeps, resolveDotnetRuntime } from '../../src/backend/dotnetResolver';
 import { type DotnetRuntime, type FrameworkRequirement } from '../../src/backend/dotnetRuntime';
 
-const net10: FrameworkRequirement = { name: 'Microsoft.NETCore.App', version: { major: 10, minor: 0, patch: 0 } };
-const runtime = (major: number, minor = 0, patch = 1): DotnetRuntime => ({ name: 'Microsoft.NETCore.App', version: { major, minor, patch } });
+const net10: FrameworkRequirement[] = [{ name: 'Microsoft.NETCore.App', version: { major: 10, minor: 0, patch: 0 } }];
+// What a backend on ASP.NET Core asks for (the DfMon backends are)
+const aspNet10: FrameworkRequirement[] = [...net10, { name: 'Microsoft.AspNetCore.App', version: { major: 10, minor: 0, patch: 0 } }];
+const runtime = (major: number, minor = 0, patch = 1, name = 'Microsoft.NETCore.App'): DotnetRuntime => ({ name, version: { major, minor, patch } });
+const aspNetRuntime = (major: number, minor = 0, patch = 1): DotnetRuntime => runtime(major, minor, patch, 'Microsoft.AspNetCore.App');
 
 function deps(options: {
     onPath?: DotnetRuntime[],
@@ -35,6 +38,7 @@ describe('resolveDotnetRuntime', () => {
     test('a backend that asks for nothing needs nothing', async () => {
 
         expect(await resolveDotnetRuntime(undefined, deps({}))).toEqual({ status: 'ok', env: {} });
+        expect(await resolveDotnetRuntime([], deps({}))).toEqual({ status: 'ok', env: {} });
     });
 
     test('is fine, when the dotnet on PATH has the runtime', async () => {
@@ -116,5 +120,39 @@ describe('resolveDotnetRuntime', () => {
         await resolveDotnetRuntime(net10, d);
 
         expect(d.logLines.join('\n')).toContain('Microsoft.NETCore.App 10.0.0 was not found (installed: 8.0.32, 6.0.36)');
+    });
+
+    test('a backend on ASP.NET Core needs the ASP.NET Core runtime as well, and says so', async () => {
+
+        expect(await resolveDotnetRuntime(aspNet10, deps({ onPath: [runtime(10), aspNetRuntime(10)] }))).toEqual({ status: 'ok', env: {} });
+
+        const d = deps({ onPath: [runtime(10, 0, 13), aspNetRuntime(8, 0, 32)] });
+        const result = await resolveDotnetRuntime(aspNet10, d);
+
+        expect(result.status).toBe('missing');
+        expect((result as any).message).toContain('ASP.NET Core runtime 10.0.0 (Microsoft.AspNetCore.App)');
+        expect((result as any).message).toContain('https://dotnet.microsoft.com/download/dotnet/10.0');
+        // Only what is missing is reported as missing
+        expect(d.logLines.join('\n')).toContain('Microsoft.AspNetCore.App 10.0.0 was not found (installed: 8.0.32)');
+        expect(d.logLines.join('\n')).not.toContain('Microsoft.NETCore.App 10.0.0 was not found');
+    });
+
+    test('asks for both frameworks to be installed, and takes a dotnet only when it has both', async () => {
+
+        const acquired = path.join(path.sep, 'storage', 'dotnet', 'dotnet');
+        let askedFor: FrameworkRequirement[] | undefined;
+
+        const withBoth = await resolveDotnetRuntime(aspNet10, deps({
+            onPath: [runtime(10)],
+            byPath: { [acquired]: [runtime(10), aspNetRuntime(10)] },
+            acquire: async requirements => { askedFor = requirements; return acquired; }
+        }));
+
+        expect(withBoth.status).toBe('ok');
+        expect(askedFor).toEqual(aspNet10);
+
+        const withoutAspNet = await resolveDotnetRuntime(aspNet10, deps({ onPath: [], byPath: { [acquired]: [runtime(10)] }, acquire: async () => acquired }));
+
+        expect(withoutAspNet.status).toBe('missing');
     });
 });

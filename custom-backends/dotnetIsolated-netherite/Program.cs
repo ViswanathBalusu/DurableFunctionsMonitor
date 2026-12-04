@@ -12,7 +12,7 @@ namespace Dfm.DotNetIsolatedNetherite
         private static void Main(string[] args)
         {
             var host = new HostBuilder()
-                .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) =>
+                .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) =>
                 {
                     workerAppBuilder.UseDurableFunctionsMonitorWithNetheriteDurability();
                 })

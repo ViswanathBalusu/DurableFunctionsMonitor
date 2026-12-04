@@ -3,6 +3,12 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Unreleased
+
+- **The MCP server is the official MCP C# SDK.** The protocol of the `/mcp` endpoint (its revisions, headers, errors and statuses) is now served by `ModelContextProtocol.AspNetCore` instead of code of DfMon's own, so new revisions of the protocol come with SDK updates. The tools are the same.
+
+- **Breaking: DfMon runs on the ASP.NET Core integration of the Functions worker.** The SDK serves ASP.NET Core requests, so an app that injects the `CkvBalusu.DurableFunctionsMonitor.DotNetIsolated*` packages builds its host with `ConfigureFunctionsWebApplication` instead of `ConfigureFunctionsWorkerDefaults` (the `UseDurableFunctionsMonitor*(IHostBuilder)` shortcuts do that themselves), and runs on the ASP.NET Core shared framework. HTTP functions with `HttpRequestData` keep working. The VS Code extension checks for the ASP.NET Core runtime too, and has the .NET Install Tool install it where it is missing.
+
 # Version 7.1.0
 
 - **Every Task Hub is an MCP server for agents.** `POST .../a/p/i/<connName>-<hubName>/mcp` speaks stateless Streamable HTTP (the `2026-07-28` revision of the protocol, and `initialize` for clients of the 2025 revisions), so GitHub Copilot, Claude or any MCP client can list, look into and diagnose orchestrations the way the UI does. Its tools are the API's routes, run in-process, with the same filters, providers, roles and audit log. Agents only read by default: `DFM_MCP_WRITE_TOOLS_ENABLED=true` adds the tools that change a Task Hub, `DFM_DANGEROUS_OPERATIONS_ENABLED=true` adds Replay and Restart in place, deleting a Task Hub is never a tool, and `DFM_MCP_ENABLED=false` turns the server off.

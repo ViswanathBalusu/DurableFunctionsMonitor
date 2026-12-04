@@ -16,6 +16,24 @@ export type FrameworkRequirement = {
     rollForward?: string;
 };
 
+export const NetCoreFramework = 'Microsoft.NETCore.App';
+export const AspNetCoreFramework = 'Microsoft.AspNetCore.App';
+
+// How a framework is called where people read it: '.NET', 'ASP.NET Core'
+export function getFrameworkTitle(name: string): string {
+    switch (name) {
+        case NetCoreFramework: return '.NET';
+        case AspNetCoreFramework: return 'ASP.NET Core';
+        default: return name;
+    }
+}
+
+// The requirement to tell people about and to install for: every shared framework but Microsoft.NETCore.App runs on it,
+// and its runtime brings Microsoft.NETCore.App along (the ASP.NET Core runtime does)
+export function getMainRequirement(requirements: FrameworkRequirement[]): FrameworkRequirement | undefined {
+    return requirements.find(r => r.name !== NetCoreFramework) ?? requirements[0];
+}
+
 // Parses the output of 'dotnet --list-runtimes':
 //   Microsoft.NETCore.App 10.0.13 [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
 export function parseDotnetRuntimes(output: string): DotnetRuntime[] {
@@ -46,9 +64,11 @@ export function listDotnetRuntimes(dotnetPath: string = 'dotnet'): Promise<Dotne
     });
 }
 
-// Reads which framework a backend folder needs. A backend that was published for .NET 10 needs the .NET 10 runtime,
+// Reads which frameworks a backend folder needs. A backend that was published for .NET 10 needs the .NET 10 runtime,
 // and without it func still starts, and then fails to start the worker, with nothing that points to the cause.
-export function readFrameworkRequirement(backendFolder: string): FrameworkRequirement | undefined {
+// A backend on ASP.NET Core (the Functions worker's ASP.NET Core integration, which DfMon's backends use) lists
+// Microsoft.AspNetCore.App besides Microsoft.NETCore.App, and needs both.
+export function readFrameworkRequirements(backendFolder: string): FrameworkRequirement[] | undefined {
 
     let runtimeConfigPath: string | undefined;
 
@@ -91,15 +111,21 @@ export function readFrameworkRequirement(backendFolder: string): FrameworkRequir
 
         const runtimeOptions = JSON.parse(fs.readFileSync(runtimeConfigPath, 'utf8'))?.runtimeOptions;
 
-        // A self-contained app carries its runtime and asks for none
-        const framework = runtimeOptions?.framework ?? runtimeOptions?.frameworks?.[0];
-        const version = parseVersion(framework?.version);
+        // One framework is 'framework', several are 'frameworks'. A self-contained app carries its runtime and asks for none.
+        const frameworks: any[] = runtimeOptions?.framework ? [runtimeOptions.framework] : (Array.isArray(runtimeOptions?.frameworks) ? runtimeOptions.frameworks : []);
 
-        if (!framework?.name || !version) {
-            return undefined;
+        const requirements: FrameworkRequirement[] = [];
+
+        for (const framework of frameworks) {
+
+            const version = parseVersion(framework?.version);
+
+            if (typeof framework?.name === 'string' && !!version) {
+                requirements.push({ name: framework.name, version, rollForward: runtimeOptions.rollForward });
+            }
         }
 
-        return { name: framework.name, version, rollForward: runtimeOptions.rollForward };
+        return requirements.length ? requirements : undefined;
 
     } catch {
         return undefined;
@@ -118,4 +144,9 @@ export function isRequirementMet(runtimes: DotnetRuntime[], requirement: Framewo
         && isVersionAtLeast(r.version, requirement.version)
         && (r.version.major === requirement.version.major || rollsToNewerMajor)
     );
+}
+
+// Tells whether the installed runtimes serve every framework an app needs
+export function areRequirementsMet(runtimes: DotnetRuntime[], requirements: FrameworkRequirement[]): boolean {
+    return requirements.every(requirement => isRequirementMet(runtimes, requirement));
 }

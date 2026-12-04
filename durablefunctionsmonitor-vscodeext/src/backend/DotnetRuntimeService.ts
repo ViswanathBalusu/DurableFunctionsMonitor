@@ -4,7 +4,7 @@
 import * as vscode from 'vscode';
 
 import type { Log } from '../logging';
-import { listDotnetRuntimes, readFrameworkRequirement, type FrameworkRequirement } from './dotnetRuntime';
+import { AspNetCoreFramework, getFrameworkTitle, getMainRequirement, listDotnetRuntimes, readFrameworkRequirements, type FrameworkRequirement } from './dotnetRuntime';
 import { resolveDotnetRuntime, type DotnetResolution } from './dotnetResolver';
 
 // The extension that installs .NET runtimes for other extensions, and the command it offers for that
@@ -19,25 +19,33 @@ export class DotnetRuntimeService {
 
     async ensureRuntime(backendFolder: string): Promise<DotnetResolution> {
 
-        return await resolveDotnetRuntime(readFrameworkRequirement(backendFolder), {
+        return await resolveDotnetRuntime(readFrameworkRequirements(backendFolder), {
             listRuntimes: dotnetPath => listDotnetRuntimes(dotnetPath),
-            acquire: requirement => this.acquire(requirement),
+            acquire: requirements => this.acquire(requirements),
             env: process.env,
             log: this._log
         });
     }
 
-    // Asks the .NET Install Tool to install the runtime (it downloads it from Microsoft, and keeps it in its own storage, apart from the .NET of the machine)
-    private async acquire(requirement: FrameworkRequirement): Promise<string | undefined> {
+    // Asks the .NET Install Tool to install the runtime (it downloads it from Microsoft, and keeps it in its own storage, apart from the .NET of the machine).
+    // Its 'aspnetcore' mode installs the ASP.NET Core runtime together with the .NET runtime it runs on.
+    private async acquire(requirements: FrameworkRequirement[]): Promise<string | undefined> {
 
-        const version = `${requirement.version.major}.${requirement.version.minor}`;
+        const main = getMainRequirement(requirements);
+        if (!main) {
+            return undefined;
+        }
+
+        const version = `${main.version.major}.${main.version.minor}`;
+        const title = getFrameworkTitle(main.name);
+        const mode = requirements.some(r => r.name === AspNetCoreFramework) ? 'aspnetcore' : 'runtime';
 
         let tool = vscode.extensions.getExtension(DotnetInstallToolId);
 
         if (!tool) {
 
             const answer = await vscode.window.showWarningMessage(
-                `The backend needs the .NET ${version} runtime, which is not installed. The .NET Install Tool extension can install it for you.`,
+                `The backend needs the ${title} ${version} runtime, which is not installed. The .NET Install Tool extension can install it for you.`,
                 'Install .NET Install Tool', 'Download .NET Myself');
 
             if (answer === 'Download .NET Myself') {
@@ -67,19 +75,19 @@ export class DotnetRuntimeService {
                 await tool.activate();
             }
 
-            this._log(`Asking ${DotnetInstallToolId} for the .NET ${version} runtime...`);
+            this._log(`Asking ${DotnetInstallToolId} for the ${title} ${version} runtime...`);
 
             const result = await vscode.commands.executeCommand<{ dotnetPath?: string } | undefined>(AcquireCommand, {
                 version,
                 requestingExtensionId: this._extensionId,
-                mode: 'runtime'
+                mode
             });
 
             return result?.dotnetPath;
 
         } catch (err: any) {
 
-            this._log(`${DotnetInstallToolId} could not provide the .NET ${version} runtime: ${err.message ?? err}`);
+            this._log(`${DotnetInstallToolId} could not provide the ${title} ${version} runtime: ${err.message ?? err}`);
             return undefined;
         }
     }

@@ -6,7 +6,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
-import { isRequirementMet, parseDotnetRuntimes, readFrameworkRequirement } from '../../src/backend/dotnetRuntime';
+import { areRequirementsMet, getFrameworkTitle, getMainRequirement, isRequirementMet, parseDotnetRuntimes, readFrameworkRequirements } from '../../src/backend/dotnetRuntime';
 import { parseVersion } from '../../src/backend/versions';
 
 const windowsOutput = `Microsoft.AspNetCore.App 8.0.32 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]
@@ -80,7 +80,38 @@ describe('isRequirementMet', () => {
     });
 });
 
-describe('readFrameworkRequirement', () => {
+describe('areRequirementsMet', () => {
+
+    const aspNet = (version: string) => ({ name: 'Microsoft.AspNetCore.App', version: parseVersion(version)!, rollForward: undefined });
+
+    test('wants every framework', () => {
+
+        const runtimes = parseDotnetRuntimes(windowsOutput);
+
+        expect(areRequirementsMet(runtimes, [requirement('10.0.0'), aspNet('10.0.0')])).toBe(true);
+        // .NET 6 is installed, ASP.NET Core 6 is not
+        expect(areRequirementsMet(runtimes, [requirement('6.0.0'), aspNet('6.0.0')])).toBe(false);
+        expect(areRequirementsMet(runtimes, [])).toBe(true);
+    });
+});
+
+describe('getMainRequirement and getFrameworkTitle', () => {
+
+    test('tell about the ASP.NET Core runtime of an app on ASP.NET Core, and the .NET runtime otherwise', () => {
+
+        const aspNet = { name: 'Microsoft.AspNetCore.App', version: parseVersion('10.0.0')! };
+
+        expect(getMainRequirement([requirement('10.0.0'), aspNet])).toBe(aspNet);
+        expect(getMainRequirement([requirement('10.0.0')])?.name).toBe('Microsoft.NETCore.App');
+        expect(getMainRequirement([])).toBeUndefined();
+
+        expect(getFrameworkTitle('Microsoft.NETCore.App')).toBe('.NET');
+        expect(getFrameworkTitle('Microsoft.AspNetCore.App')).toBe('ASP.NET Core');
+        expect(getFrameworkTitle('Microsoft.WindowsDesktop.App')).toBe('Microsoft.WindowsDesktop.App');
+    });
+});
+
+describe('readFrameworkRequirements', () => {
 
     let folder: string;
 
@@ -98,29 +129,44 @@ describe('readFrameworkRequirement', () => {
         // Another one, that must not be taken for the app's
         write('other.runtimeconfig.json', runtimeConfig('6.0.0'));
 
-        expect(readFrameworkRequirement(folder)).toEqual({ name: 'Microsoft.NETCore.App', version: { major: 10, minor: 0, patch: 0 }, rollForward: undefined });
+        expect(readFrameworkRequirements(folder)).toEqual([{ name: 'Microsoft.NETCore.App', version: { major: 10, minor: 0, patch: 0 }, rollForward: undefined }]);
     });
 
     test('takes any runtimeconfig, when there is no worker config', () => {
 
         write('whatever.runtimeconfig.json', runtimeConfig('8.0.0', { rollForward: 'LatestMajor' }));
 
-        expect(readFrameworkRequirement(folder)).toEqual({ name: 'Microsoft.NETCore.App', version: { major: 8, minor: 0, patch: 0 }, rollForward: 'LatestMajor' });
+        expect(readFrameworkRequirements(folder)).toEqual([{ name: 'Microsoft.NETCore.App', version: { major: 8, minor: 0, patch: 0 }, rollForward: 'LatestMajor' }]);
+    });
+
+    test('reads every framework of an app on ASP.NET Core', () => {
+
+        write('app.runtimeconfig.json', {
+            runtimeOptions: {
+                tfm: 'net10.0',
+                frameworks: [{ name: 'Microsoft.NETCore.App', version: '10.0.0' }, { name: 'Microsoft.AspNetCore.App', version: '10.0.0' }]
+            }
+        });
+
+        expect(readFrameworkRequirements(folder)).toEqual([
+            { name: 'Microsoft.NETCore.App', version: { major: 10, minor: 0, patch: 0 }, rollForward: undefined },
+            { name: 'Microsoft.AspNetCore.App', version: { major: 10, minor: 0, patch: 0 }, rollForward: undefined }
+        ]);
     });
 
     test('has no requirement for a self-contained app', () => {
 
         write('app.runtimeconfig.json', { runtimeOptions: { tfm: 'net10.0', includedFrameworks: [{ name: 'Microsoft.NETCore.App', version: '10.0.0' }] } });
 
-        expect(readFrameworkRequirement(folder)).toBeUndefined();
+        expect(readFrameworkRequirements(folder)).toBeUndefined();
     });
 
     test('has no requirement for a folder without one, a folder that is not there, and a file that is not JSON', () => {
 
-        expect(readFrameworkRequirement(folder)).toBeUndefined();
-        expect(readFrameworkRequirement(path.join(folder, 'missing'))).toBeUndefined();
+        expect(readFrameworkRequirements(folder)).toBeUndefined();
+        expect(readFrameworkRequirements(path.join(folder, 'missing'))).toBeUndefined();
 
         fs.writeFileSync(path.join(folder, 'app.runtimeconfig.json'), '{ not json');
-        expect(readFrameworkRequirement(folder)).toBeUndefined();
+        expect(readFrameworkRequirements(folder)).toBeUndefined();
     });
 });
