@@ -3,6 +3,14 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Version 7.1.0
+
+- **Every Task Hub is an MCP server for agents.** `POST .../a/p/i/<connName>-<hubName>/mcp` speaks stateless Streamable HTTP (the `2026-07-28` revision of the protocol, and `initialize` for clients of the 2025 revisions), so GitHub Copilot, Claude or any MCP client can list, look into and diagnose orchestrations the way the UI does. Its tools are the API's routes, run in-process, with the same filters, providers, roles and audit log. Agents only read by default: `DFM_MCP_WRITE_TOOLS_ENABLED=true` adds the tools that change a Task Hub, `DFM_DANGEROUS_OPERATIONS_ENABLED=true` adds Replay and Restart in place, deleting a Task Hub is never a tool, and `DFM_MCP_ENABLED=false` turns the server off.
+
+- **VS Code offers the attached Task Hubs to Copilot.** Every Task Hub the extension is attached to shows up as an MCP server in VS Code, with no configuration. `durableFunctionsMonitor.mcp.enabled` turns that off, and `durableFunctionsMonitor.mcp.writeTools` lets agents change a Task Hub. The extension now needs VS Code 1.101 or newer.
+
+- **Said plainly: this is an independent fork.** The READMEs, `SECURITY.md`, `SUPPORT.md` and the code of conduct now say that this project is a fork of microsoft/DurableFunctionsMonitor, maintained independently and not affiliated with, endorsed or supported by Microsoft, and send reports here. The deploy buttons and ARM templates use this repository and the `CkvBalusu.*` packages, and the file headers credit the code written for the fork to its author, while keeping Microsoft's notice on the code that comes from the original project.
+
 # Version 7.0.0
 
 - **The NuGet packages target .NET 11 as well as .NET 10.** Each package now has a `lib/net10.0` and a `lib/net11.0` assembly, with the dependencies of each, so a Function App on .NET 11 gets DfMon compiled for it. The backends inside the extension, the container images and the package root stay on .NET 10, which is the long-term support release; all of the backend tests run on both.
