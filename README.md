@@ -7,13 +7,21 @@ A monitoring/debugging UI tool for Azure Durable Functions
 
 [Azure Durable Functions](https://docs.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview) provide an easy and elegant way of building cloud-native Reliable Stateful Services in the Serverless world. The only thing that's missing so far is a UI for monitoring, managing and debugging your orchestration instances. This project tries to bridge the gap.
 
-[<img alt="Nuget" src="https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=current%20version">](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)  [![main-build](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml/badge.svg)](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml)
+[![main-build](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml/badge.svg)](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/actions/workflows/main-build.yml)
+[![License](https://badgen.net/github/license/ViswanathBalusu/DurableFunctionsMonitor)](LICENSE)
+[![.NET versions](https://badgen.net/badge/.NET/10%20%7C%2011/purple)](Directory.Build.props)
+[![Last commit](https://badgen.net/github/last-commit/ViswanathBalusu/DurableFunctionsMonitor)](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/commits/main)
+[![GitHub stars](https://badgen.net/github/stars/ViswanathBalusu/DurableFunctionsMonitor?label=GitHub%20stars)](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/stargazers)
 
+[![NuGet package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=NuGet)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)
+[![NuGet MSSQL package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql?label=NuGet%20MSSQL)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql)
+[![NuGet Netherite package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Netherite?label=NuGet%20Netherite)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Netherite)
+[![NuGet downloads](https://badgen.net/nuget/dt/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=NuGet%20downloads)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)
 
-[<img alt="GitHub Repo stars" src="https://badgen.net/github/stars/ViswanathBalusu/DurableFunctionsMonitor?label=GitHub%20stars">](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/stargazers) [<img alt="Visual Studio Marketplace Version" src="https://badgen.net/vs-marketplace/v/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VsCode%20extension">](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
-
-
-[<img alt="Visual Studio Marketplace Installs" src="https://badgen.net/vs-marketplace/i/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VsCode%20extension%20installs">](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined) [<img alt="Container images" src="https://badgen.net/badge/container%20images/ghcr.io/blue"/>](https://github.com/ViswanathBalusu?tab=packages&repo_name=DurableFunctionsMonitor) [<img alt="Nuget" src="https://badgen.net/nuget/dt/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=NuGet%20downloads">](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)
+[![Visual Studio Marketplace version](https://badgen.net/vs-marketplace/v/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VS%20Code%20extension)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
+[![Visual Studio Marketplace installs](https://badgen.net/vs-marketplace/i/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VS%20Code%20installs)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
+[![Required VS Code version](https://badgen.net/badge/VS%20Code/%3E%3D1.101/blue)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
+[![Container images](https://badgen.net/badge/container%20images/ghcr.io/blue)](https://github.com/ViswanathBalusu?tab=packages&repo_name=DurableFunctionsMonitor)
 
 ## What it does
 
