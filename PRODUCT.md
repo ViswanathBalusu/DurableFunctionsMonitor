@@ -64,7 +64,7 @@ Success is an operator who, from an alert, reaches the right instance or failure
 - `readme/screenshots/dfm-*.png`: real captures of every screen, themes and the mobile layout.
 - `docs/ui.md` and `README.md`: the screen-by-screen reference and capability matrix.
 - A seeded Azurite hub used by the Playwright suite (`durablefunctionsmonitor.svelte/tests/e2e`).
-- Live marketplace, NuGet and Docker badges in the README link to current install and rating counts; no numbers are copied here.
+- Live Marketplace and NuGet badges in the README show current versions, installs and downloads; no numbers are copied here.
 - **Absent, do not fabricate:** testimonials, named customers, user interviews or research, usage analytics, benchmarks of the scan or cache behaviour, and any pricing or support commitments.
 
 ## Product Principles
