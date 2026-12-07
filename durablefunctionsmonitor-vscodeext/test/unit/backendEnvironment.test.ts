@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from 'vitest';
 
-import { buildBackendEnvironment, getHubNameWithoutSchema, getSchemaName } from '../../src/backend/backendEnvironment';
+import { buildBackendEnvironment, DefaultFeatureOptions, type FeatureOptions, getHubNameWithoutSchema, getSchemaName } from '../../src/backend/backendEnvironment';
 import { StorageConnectionSettings } from '../../src/connections/StorageConnectionSettings';
 
 const keyConnString = 'DefaultEndpointsProtocol=https;AccountName=my-account;AccountKey=my-key;EndpointSuffix=core.windows.net';
@@ -107,11 +107,64 @@ describe('buildBackendEnvironment', () => {
         const settings = new StorageConnectionSettings(keyConnString, 'my-hub');
         const inherited = { DFM_MCP_ENABLED: 'false', DFM_MCP_WRITE_TOOLS_ENABLED: 'true' };
 
-        expect(buildBackendEnvironment(inherited, settings, 'n', { enabled: true, writeTools: false })).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
-        expect(buildBackendEnvironment({}, settings, 'n', { enabled: true, writeTools: true })).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'true' });
+        const features = (mcpEnabled: boolean, mcpWriteTools: boolean): FeatureOptions => ({ ...DefaultFeatureOptions, mcpEnabled, mcpWriteTools });
+
+        expect(buildBackendEnvironment(inherited, settings, 'n', features(true, false))).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
+        expect(buildBackendEnvironment({}, settings, 'n', features(true, true))).toMatchObject({ DFM_MCP_ENABLED: 'true', DFM_MCP_WRITE_TOOLS_ENABLED: 'true' });
 
         // Turned off, it is off for writing as well
-        expect(buildBackendEnvironment(inherited, settings, 'n', { enabled: false, writeTools: true })).toMatchObject({ DFM_MCP_ENABLED: 'false', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
+        expect(buildBackendEnvironment(inherited, settings, 'n', features(false, true))).toMatchObject({ DFM_MCP_ENABLED: 'false', DFM_MCP_WRITE_TOOLS_ENABLED: 'false' });
+    });
+
+    test('with nothing configured, turns nothing on that can change a Task Hub', () => {
+
+        const env = buildBackendEnvironment({}, new StorageConnectionSettings(keyConnString, 'my-hub'), 'n');
+
+        expect(env).toMatchObject({
+            DFM_DANGEROUS_OPERATIONS_ENABLED: 'false',
+            DFM_AUDIT_ENABLED: 'false',
+            DFM_AGGREGATION_CACHE_SECONDS: '30',
+            DFM_STATS_CAP: '50000',
+            DFM_TABLE_SCAN_PARALLELISM: '4'
+        });
+        expect(env['DFM_MODE']).toBeUndefined();
+        expect(env['DFM_CUSTOM_TEMPLATES_FOLDER']).toBeUndefined();
+    });
+
+    test('passes every feature setting to the backend', () => {
+
+        const env = buildBackendEnvironment({}, new StorageConnectionSettings(keyConnString, 'my-hub'), 'n', {
+            readOnly: true,
+            dangerousOperations: true,
+            audit: true,
+            mcpEnabled: true,
+            mcpWriteTools: true,
+            aggregationCacheSeconds: 0,
+            statsScanCap: 1000,
+            tableScanParallelism: 16,
+            customTemplatesFolder: ' C:\\templates '
+        });
+
+        expect(env).toMatchObject({
+            DFM_MODE: 'ReadOnly',
+            DFM_DANGEROUS_OPERATIONS_ENABLED: 'true',
+            DFM_AUDIT_ENABLED: 'true',
+            DFM_MCP_ENABLED: 'true',
+            DFM_MCP_WRITE_TOOLS_ENABLED: 'true',
+            DFM_AGGREGATION_CACHE_SECONDS: '0',
+            DFM_STATS_CAP: '1000',
+            DFM_TABLE_SCAN_PARALLELISM: '16',
+            DFM_CUSTOM_TEMPLATES_FOLDER: 'C:\\templates'
+        });
+    });
+
+    test('the settings decide what may be destroyed, and the environment of VsCode can only add a restriction', () => {
+
+        const settings = new StorageConnectionSettings(keyConnString, 'my-hub');
+        const env = buildBackendEnvironment({ DFM_DANGEROUS_OPERATIONS_ENABLED: 'true', DFM_MODE: 'ReadOnly' }, settings, 'n');
+
+        expect(env['DFM_DANGEROUS_OPERATIONS_ENABLED']).toBe('false');
+        expect(env['DFM_MODE']).toBe('ReadOnly');
     });
 
     test('keeps Core Tools from reporting usage on behalf of the user, unless the user has said otherwise', () => {

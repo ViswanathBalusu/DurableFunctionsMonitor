@@ -19,6 +19,13 @@ export type ISettings = {
     taskHubsDiscoveryMode: 'Default' | 'Do not use Storage keys' | 'Do not use Azure account';
     mcpEnabled: boolean;
     mcpWriteTools: boolean;
+    readOnly: boolean;
+    dangerousOperations: boolean;
+    audit: boolean;
+    aggregationCacheSeconds: number;
+    statsScanCap: number;
+    tableScanParallelism: number;
+    customTemplatesFolder: string;
 };
 
 // Returns config values stored in VsCode's settings.json
@@ -38,6 +45,13 @@ export function Settings(): ISettings {
         taskHubsDiscoveryMode: config.get('taskHubsDiscoveryMode', SettingsDefaults.taskHubsDiscoveryMode),
         mcpEnabled: config.get('mcp.enabled', SettingsDefaults['mcp.enabled']),
         mcpWriteTools: config.get('mcp.writeTools', SettingsDefaults['mcp.writeTools']),
+        readOnly: config.get('readOnly', SettingsDefaults.readOnly),
+        dangerousOperations: config.get('dangerousOperations', SettingsDefaults.dangerousOperations),
+        audit: config.get('audit', SettingsDefaults.audit),
+        aggregationCacheSeconds: config.get('aggregationCacheSeconds', SettingsDefaults.aggregationCacheSeconds),
+        statsScanCap: config.get('statsScanCap', SettingsDefaults.statsScanCap),
+        tableScanParallelism: config.get('tableScanParallelism', SettingsDefaults.tableScanParallelism),
+        customTemplatesFolder: config.get('customTemplatesFolder', SettingsDefaults.customTemplatesFolder),
     };
 }
 

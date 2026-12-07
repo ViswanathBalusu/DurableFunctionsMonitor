@@ -23,6 +23,7 @@ import { getArmEndpoint } from '../azure/azureResources';
 import { getIdentityHeadersProvider } from '../azure/identityHeaders';
 import type { Log } from '../logging';
 import { SettingsSection } from '../constants';
+import { BackendFeatureSettings } from '../settingsDefaults';
 import { SetupSettings, type SetupService } from '../setup/SetupService';
 import { type SetupRow, SetupCommands } from '../setup/rows';
 import type { AttachedTaskHub } from '../mcp/mcpServers';
@@ -72,7 +73,13 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
                 if (SetupSettings.some(name => e.affectsConfiguration(`${SettingsSection}.${name}`))) {
                     this.refresh();
                 }
+
+                // A backend reads its feature settings when it starts, so the running ones are started again
+                if (BackendFeatureSettings.some(name => e.affectsConfiguration(`${SettingsSection}.${name}`))) {
+                    this.scheduleBackendRestart();
+                }
             }),
+            new vscode.Disposable(() => clearTimeout(this._restartTimer)),
             coreTools.onDidInstall(() => this.refresh())
         );
     }
@@ -88,6 +95,21 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
             watcher.dispose();
         }
         this._hostJsonWatchers = {};
+    }
+
+    private _restartTimer?: NodeJS.Timeout;
+
+    // Waits for the settings to stop changing (a number is saved as it is typed) before restarting anything
+    private scheduleBackendRestart(): void {
+
+        clearTimeout(this._restartTimer);
+
+        this._restartTimer = setTimeout(() => {
+
+            this._monitorViews.restartBackendsIfFeaturesChanged()
+                .catch(err => this._log(`Failed to restart the backends. ${err.message ?? err}`));
+
+        }, 1500);
     }
 
     // Does nothing, actually

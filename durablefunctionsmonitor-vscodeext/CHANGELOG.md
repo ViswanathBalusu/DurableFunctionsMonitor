@@ -3,6 +3,12 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Unreleased
+
+- **Every feature of the backend has a setting.** New: `readOnly`, `dangerousOperations` (Replay and Restart in place), `audit`, `aggregationCacheSeconds`, `statsScanCap`, `tableScanParallelism` and `customTemplatesFolder`, next to the `mcp.*` ones. `DFM_DANGEROUS_OPERATIONS_ENABLED` and `DFM_AUDIT_ENABLED` of the environment VS Code was started in are no longer passed through: use the settings.
+
+- **A changed setting applies at once.** The running backends are restarted, with their MCP servers, and open monitor tabs are loaded again. There is no need to detach and attach the Task Hub.
+
 # Version 8.0.0
 
 - **The MCP server is the official MCP C# SDK.** The protocol of the `/mcp` endpoint (its revisions, headers, errors and statuses) is now served by `ModelContextProtocol.AspNetCore` instead of code of DfMon's own, so new revisions of the protocol come with SDK updates. The tools are the same.

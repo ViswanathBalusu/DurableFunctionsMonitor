@@ -135,6 +135,29 @@ export class MonitorViewList {
         });
     }
 
+    // Restarts the running backends that were started with other feature settings, and reloads their views
+    async restartBackendsIfFeaturesChanged(): Promise<void> {
+
+        await Promise.all(Object.values(this._backends).map(async backend => {
+
+            try {
+
+                if (!await backend.restartIfFeaturesChanged()) {
+                    return;
+                }
+
+                for (const view of Object.values(this._monitorViews).filter(v => v.isServedBy(backend))) {
+                    view.reload();
+                }
+
+            } catch (err: any) {
+
+                this._log(`Failed to restart the backend. ${err.stack ?? err}`);
+                vscode.window.showErrorMessage(`Failed to restart the backend. ${err.message ?? err}`);
+            }
+        }));
+    }
+
     // Stops all backend processes and closes all views
     cleanup(): Promise<any> {
 

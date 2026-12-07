@@ -46,10 +46,26 @@ export function createDfmWebview(options: DfmWebviewOptions): vscode.WebviewPane
         }
     );
 
+    try {
+
+        renderDfmWebview(panel, options);
+
+    } catch (err) {
+
+        panel.dispose();
+        throw err;
+    }
+
+    return panel;
+}
+
+// Loads the UI into a panel. Called again for an open one, it starts the page over: the page asks the backend
+// what it can do only once, so a backend that was restarted with other settings needs that.
+export function renderDfmWebview(panel: vscode.WebviewPanel, options: DfmWebviewOptions): void {
+
     const indexPath = path.join(options.staticsFolder, 'index.html');
     if (!fs.existsSync(indexPath)) {
 
-        panel.dispose();
         throw new Error(`The UI is not in ${options.staticsFolder}: there is no index.html. The backend that is used has to come with its UI (the DfmStatics folder).`);
     }
 
@@ -70,8 +86,6 @@ export function createDfmWebview(options: DfmWebviewOptions): vscode.WebviewPane
         isFunctionGraphAvailable: options.isFunctionGraphAvailable,
         viewMode: options.viewMode
     });
-
-    return panel;
 }
 
 // An answer to a request of the UI that does not need the backend. The UI waits for it.

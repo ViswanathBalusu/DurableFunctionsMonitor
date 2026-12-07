@@ -6,7 +6,8 @@ import * as path from 'path';
 import { describe, expect, test } from 'vitest';
 
 import { McpServerDefinitionProviderId } from '../../src/constants';
-import { SettingsDefaults } from '../../src/settingsDefaults';
+import { BackendFeatureSettings, SettingsDefaults } from '../../src/settingsDefaults';
+import { DefaultFeatureOptions } from '../../src/backend/backendEnvironment';
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'));
 const properties = manifest.contributes.configuration.properties as { [name: string]: { default?: unknown, scope?: string, type: string } };
@@ -33,10 +34,18 @@ describe('settings', () => {
         expect(Object.keys(properties).filter(n => !known.has(n))).toEqual([]);
     });
 
+    test('a change of any feature setting restarts the backends', () => {
+
+        // 'mcpEnabled' is the setting 'mcp.enabled', and 'mcp' in the list stands for both
+        const names = Object.keys(DefaultFeatureOptions).map(n => n.startsWith('mcp') ? 'mcp' : n);
+
+        expect([...BackendFeatureSettings].sort()).toEqual([...new Set(names)].sort());
+    });
+
     test('a workspace cannot choose what is run: the paths to executables and the backend are machine settings', () => {
 
         // A folder somebody else made must not be able to point the extension to a program of its own just by being opened
-        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries', 'backendBaseUrl', 'coreTools.download', 'mcp.writeTools']) {
+        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries', 'backendBaseUrl', 'coreTools.download', 'mcp.writeTools', 'readOnly', 'dangerousOperations', 'audit', 'customTemplatesFolder']) {
             expect(properties[`durableFunctionsMonitor.${name}`].scope, name).toBe('machine');
         }
     });

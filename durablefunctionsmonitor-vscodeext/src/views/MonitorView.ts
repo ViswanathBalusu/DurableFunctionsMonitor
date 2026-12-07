@@ -15,7 +15,7 @@ import type { FunctionGraphList } from '../functionGraph/FunctionGraphList';
 import { type TraversalResult, findFunctionOrProxy } from '../functionGraph/traversal';
 import type { Log } from '../logging';
 import { callArm, getArmToken, getAzureResources, getPortalUrl } from '../azure/azureResources';
-import { createDfmWebview, looksLikeSvg, replyError, replyOk, saveWithDialog, showFunctionCode } from './dfmWebview';
+import { type DfmWebviewOptions, createDfmWebview, looksLikeSvg, renderDfmWebview, replyError, replyOk, saveWithDialog, showFunctionCode } from './dfmWebview';
 import { toSaveFileName } from './fileNames';
 
 // What a main panel knows about its UI: whether it has said that it is ready for the messages of the extension
@@ -52,13 +52,23 @@ export class MonitorView {
     // Closes all WebViews
     cleanup(): void {
 
-        for (const childPanel of this._childWebViewPanels) {
-            childPanel.dispose();
+        // A copy, since a panel that is disposed takes itself out
+        for (const panel of [...this._panels.keys()]) {
+            panel.dispose();
         }
-        this._childWebViewPanels = [];
+    }
 
-        if (this._webViewPanel) {
-            this._webViewPanel.dispose();
+    isServedBy(backend: BackendProcess): boolean {
+        return this._backend === backend;
+    }
+
+    // Starts the pages of all open WebViews over
+    reload(): void {
+
+        this._mainPanelState.ready = false;
+
+        for (const [panel, orchestrationId] of this._panels) {
+            renderDfmWebview(panel, this.getWebViewOptions(orchestrationId));
         }
     }
 
@@ -109,7 +119,7 @@ export class MonitorView {
         }
 
         // Opening another WebView
-        this._childWebViewPanels.push(this.showWebView(instanceId));
+        this.showWebView(instanceId);
     }
 
     // Reference to the already opened WebView with the main page
@@ -117,8 +127,8 @@ export class MonitorView {
 
     private _mainPanelState: PanelState = { ready: false };
 
-    // Reference to all child WebViews
-    private _childWebViewPanels: vscode.WebviewPanel[] = [];
+    // All open WebViews, with the instance each was opened at ('' for the main page)
+    private _panels = new Map<vscode.WebviewPanel, string>();
 
     // Functions and proxies currently shown
     private _traversalResult?: TraversalResult;
@@ -142,7 +152,20 @@ export class MonitorView {
     // Opens a WebView with main page or orchestration page in it
     private showWebView(orchestrationId: string = '', state?: PanelState): vscode.WebviewPanel {
 
-        const panel = createDfmWebview({
+        const panel = createDfmWebview(this.getWebViewOptions(orchestrationId));
+
+        this._panels.set(panel, orchestrationId);
+        panel.onDidDispose(() => this._panels.delete(panel));
+
+        // handle events from WebView
+        panel.webview.onDidReceiveMessage(request => this.handleMessageFromWebView(panel.webview, request, state), undefined, this._context.subscriptions);
+
+        return panel;
+    }
+
+    private getWebViewOptions(orchestrationId: string): DfmWebviewOptions {
+
+        return {
             viewType: MonitorView.ViewType,
             title: (orchestrationId) ? `Instance '${orchestrationId}'` : `Durable Functions Monitor (${this.taskHubFullTitle})`,
             staticsFolder: this.staticsFolder,
@@ -152,12 +175,7 @@ export class MonitorView {
             state: this._context.globalState.get(MonitorView.GlobalStateName, {}),
             isFunctionGraphAvailable: !!this._functionProjectPath,
             viewMode: 0
-        });
-
-        // handle events from WebView
-        panel.webview.onDidReceiveMessage(request => this.handleMessageFromWebView(panel.webview, request, state), undefined, this._context.subscriptions);
-
-        return panel;
+        };
     }
 
     private get hubNameWithoutSchema(): string {
@@ -218,7 +236,7 @@ export class MonitorView {
                 }
 
                 // Opening another WebView
-                this._childWebViewPanels.push(this.showWebView(request.url));
+                this.showWebView(request.url);
                 replyOk(webView, request);
 
                 return;

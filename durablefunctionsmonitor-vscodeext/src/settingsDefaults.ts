@@ -17,5 +17,16 @@ export const SettingsDefaults = {
     showWhenDebugSessionStarts: false,
     taskHubsDiscoveryMode: 'Default' as 'Default' | 'Do not use Storage keys' | 'Do not use Azure account',
     'mcp.enabled': true,
-    'mcp.writeTools': false
+    'mcp.writeTools': false,
+    readOnly: false,
+    dangerousOperations: false,
+    audit: false,
+    aggregationCacheSeconds: 30,
+    statsScanCap: 50000,
+    tableScanParallelism: 4,
+    customTemplatesFolder: ''
 };
+
+// The settings a backend reads when it starts: a running one is restarted when one of them changes.
+// 'mcp' stands for every setting below it.
+export const BackendFeatureSettings = ['mcp', 'readOnly', 'dangerousOperations', 'audit', 'aggregationCacheSeconds', 'statsScanCap', 'tableScanParallelism', 'customTemplatesFolder'];

@@ -7,6 +7,8 @@ import { describe, expect, test } from 'vitest';
 
 import * as SharedConstants from '../../src/constants';
 import { getBackendUrl, parseBackendBaseUrl } from '../../src/backend/backendUrl';
+import { buildBackendEnvironment, DefaultFeatureOptions } from '../../src/backend/backendEnvironment';
+import { StorageConnectionSettings } from '../../src/connections/StorageConnectionSettings';
 
 // The extension and the backend are built in this repository, and have to agree on a few things nothing
 // else would check: the routes, the header and the environment variables. These tests read the backend's own
@@ -68,6 +70,39 @@ describe('The contract with the backend', () => {
         const settings = readBackendSource('Common/DfmSettings.cs');
         expect(settings).toMatch(/McpEnabled\s*=\s*!string\.Equals\(\w+\?\.Trim\(\),\s*"false"/);
         expect(settings).toMatch(/McpWriteToolsEnabled\s*=\s*string\.Equals\(\w+\?\.Trim\(\),\s*"true"/);
+    });
+
+    test('every variable DfmSettings reads is one the extension sets, or one that has no meaning in it', () => {
+
+        const settings = readBackendSource('Common/DfmSettings.cs');
+        const read = [...settings.matchAll(/GetEnvironmentVariable\(EnvVariableNames\.(DFM_\w+)\)/g)].map(m => m[1]);
+        expect(read.length).toBeGreaterThan(0);
+
+        // The extension lets itself in with the nonce, so there is no signed-in user whose name or roles could be checked
+        const notApplicable = ['DFM_ALLOWED_USER_NAMES', 'DFM_ALLOWED_APP_ROLES', 'DFM_ALLOWED_FULL_ACCESS_APP_ROLES', 'DFM_ALLOWED_READ_ONLY_APP_ROLES',
+            'DFM_USERNAME_CLAIM_NAME', 'DFM_ROLES_CLAIM_NAME'];
+
+        const passed = buildBackendEnvironment({}, new StorageConnectionSettings('AccountName=a;AccountKey=k', 'hub'), 'nonce',
+            { ...DefaultFeatureOptions, readOnly: true, customTemplatesFolder: 'folder' });
+
+        // A new flag of the backend fails here until it gets a setting
+        expect(read.filter(name => !(name in passed) && !notApplicable.includes(name))).toEqual([]);
+
+        // And DfmSettings reads them as the extension writes them
+        expect(settings).toMatch(/DangerousOperationsEnabled\s*=\s*string\.Equals\(\w+\?\.Trim\(\),\s*"true"/);
+        expect(settings).toMatch(/AuditEnabled\s*=\s*string\.Equals\(\w+\?\.Trim\(\),\s*"true"/);
+        expect(settings).toContain('dfmMode == DfmMode.ReadOnly.ToString()');
+        expect(readBackendSource('Common/DfmSettings.cs')).toMatch(new RegExp(`\\b${SharedConstants.ReadOnlyMode}\\b`));
+    });
+
+    test('the defaults of the feature settings are the defaults of the backend', () => {
+
+        const settings = readBackendSource('Common/DfmSettings.cs');
+        const backendDefault = (name: string, source = settings) => Number(new RegExp(`const int ${name}\\s*=\\s*(\\d+)`).exec(source)?.[1]);
+
+        expect(DefaultFeatureOptions.aggregationCacheSeconds).toBe(backendDefault('DefaultAggregationCacheSeconds'));
+        expect(DefaultFeatureOptions.statsScanCap).toBe(backendDefault('DefaultStatsScanCap'));
+        expect(DefaultFeatureOptions.tableScanParallelism).toBe(backendDefault('DefaultParallelism', readBackendSource('Common/TableScan.cs')));
     });
 
     test('the MSSQL variables are the ones the MSSQL package reads', () => {

@@ -14,6 +14,16 @@ export const HubNameEnvironmentVariableName = 'DFM_HUB_NAME';
 export const EventHubsConnStringEnvironmentVariableName = 'EventHubsConnection';
 export const McpEnabledEnvironmentVariableName = 'DFM_MCP_ENABLED';
 export const McpWriteToolsEnvironmentVariableName = 'DFM_MCP_WRITE_TOOLS_ENABLED';
+export const ModeEnvironmentVariableName = 'DFM_MODE';
+export const DangerousOperationsEnvironmentVariableName = 'DFM_DANGEROUS_OPERATIONS_ENABLED';
+export const AuditEnvironmentVariableName = 'DFM_AUDIT_ENABLED';
+export const AggregationCacheSecondsEnvironmentVariableName = 'DFM_AGGREGATION_CACHE_SECONDS';
+export const StatsScanCapEnvironmentVariableName = 'DFM_STATS_CAP';
+export const TableScanParallelismEnvironmentVariableName = 'DFM_TABLE_SCAN_PARALLELISM';
+export const CustomTemplatesFolderEnvironmentVariableName = 'DFM_CUSTOM_TEMPLATES_FOLDER';
+
+// The value of DFM_MODE that turns every write off (DfmMode.ReadOnly)
+export const ReadOnlyMode = 'ReadOnly';
 
 // Header that carries the nonce on every request to the backend
 export const NonceHeaderName = 'x-dfm-nonce';

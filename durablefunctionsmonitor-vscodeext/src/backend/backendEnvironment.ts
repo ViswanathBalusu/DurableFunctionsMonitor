@@ -20,26 +20,65 @@ export function getHubNameWithoutSchema(hubName: string): string {
     return slashPos < 0 ? hubName : hubName.substring(slashPos + 1);
 }
 
-// What the backend's MCP server offers to the agents of this VsCode (the settings under durableFunctionsMonitor.mcp)
-export type McpOptions = {
-    enabled: boolean;
-    writeTools: boolean;
+// What the settings of this extension turn on and off in a backend. A backend reads these once, when it starts.
+export type FeatureOptions = {
+    readOnly: boolean;
+    dangerousOperations: boolean;
+    audit: boolean;
+    mcpEnabled: boolean;
+    mcpWriteTools: boolean;
+    aggregationCacheSeconds: number;
+    statsScanCap: number;
+    tableScanParallelism: number;
+    customTemplatesFolder: string;
 };
 
-// The MCP server is there, and it only reads, unless the settings say otherwise
-export const DefaultMcpOptions: McpOptions = { enabled: true, writeTools: false };
+// What a backend does, unless the settings say otherwise: the same as with nothing configured
+export const DefaultFeatureOptions: FeatureOptions = {
+    readOnly: false,
+    dangerousOperations: false,
+    audit: false,
+    mcpEnabled: true,
+    mcpWriteTools: false,
+    aggregationCacheSeconds: 30,
+    statsScanCap: 50000,
+    tableScanParallelism: 4,
+    customTemplatesFolder: ''
+};
+
+// The environment variables that say what the settings say. The on/off ones are always set, so that what the
+// user's own shell has does not decide what a backend (and the agents) may do. The two without a value for 'off'
+// are left out, and then what the environment of VsCode has stays: it can only add a restriction, or a folder.
+export function getFeatureEnvironment(features: FeatureOptions): NodeJS.ProcessEnv {
+
+    const env: NodeJS.ProcessEnv = {
+        [SharedConstants.DangerousOperationsEnvironmentVariableName]: String(features.dangerousOperations),
+        [SharedConstants.AuditEnvironmentVariableName]: String(features.audit),
+        [SharedConstants.McpEnabledEnvironmentVariableName]: String(features.mcpEnabled),
+        [SharedConstants.McpWriteToolsEnvironmentVariableName]: String(features.mcpEnabled && features.mcpWriteTools),
+        [SharedConstants.AggregationCacheSecondsEnvironmentVariableName]: String(features.aggregationCacheSeconds),
+        [SharedConstants.StatsScanCapEnvironmentVariableName]: String(features.statsScanCap),
+        [SharedConstants.TableScanParallelismEnvironmentVariableName]: String(features.tableScanParallelism)
+    };
+
+    if (features.readOnly) {
+        env[SharedConstants.ModeEnvironmentVariableName] = SharedConstants.ReadOnlyMode;
+    }
+
+    if (features.customTemplatesFolder.trim()) {
+        env[SharedConstants.CustomTemplatesFolderEnvironmentVariableName] = features.customTemplatesFolder.trim();
+    }
+
+    return env;
+}
 
 // Prepares the set of environment variables a backend process is started with
-export function buildBackendEnvironment(baseEnv: NodeJS.ProcessEnv, connSettings: StorageConnectionSettings, nonce: string, mcp: McpOptions = DefaultMcpOptions): NodeJS.ProcessEnv {
+export function buildBackendEnvironment(baseEnv: NodeJS.ProcessEnv, connSettings: StorageConnectionSettings, nonce: string, features: FeatureOptions = DefaultFeatureOptions): NodeJS.ProcessEnv {
 
     // Important to inherit the context from VsCode, so that globally installed tools can be found
-    const env: NodeJS.ProcessEnv = { ...baseEnv };
+    const env: NodeJS.ProcessEnv = { ...baseEnv, ...getFeatureEnvironment(features) };
 
     env[SharedConstants.NonceEnvironmentVariableName] = nonce;
-
-    // Always set, so that what the user's own shell has does not decide what agents may do
-    env[SharedConstants.McpEnabledEnvironmentVariableName] = mcp.enabled ? 'true' : 'false';
-    env[SharedConstants.McpWriteToolsEnvironmentVariableName] = mcp.enabled && mcp.writeTools ? 'true' : 'false';
 
     // Also setting AzureWebJobsSecretStorageType to 'files', so that the backend doesn't need Azure Storage
     env['AzureWebJobsSecretStorageType'] = 'files';

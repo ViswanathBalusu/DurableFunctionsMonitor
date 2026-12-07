@@ -127,7 +127,7 @@ suite('Durable Functions Monitor', () => {
 
         await api.treeDataProvider.cleanup();
 
-        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries']) {
+        for (const name of ['customPathToAzureFunctionsHost', 'customPathToBackendBinaries', 'dangerousOperations', 'mcp.writeTools']) {
             await setUserSetting(name, undefined);
         }
 
@@ -298,9 +298,31 @@ suite('Durable Functions Monitor', () => {
         assert.strictEqual(answer.status, 200);
         assert.ok(readFakeFuncLog(logFile).some(e => e.event === 'request' && e.url.endsWith('/--FixtureHub/mcp') && e.authorized), 'the MCP request did not reach the backend with the nonce');
 
+        // A feature setting that changes restarts the running backend, and its MCP server is another one
+        assert.strictEqual(started.dangerousOperations, 'false');
+
+        await setUserSetting('dangerousOperations', true);
+        await setUserSetting('mcp.writeTools', true);
+
+        const starts = () => readFakeFuncLog(logFile).filter(e => e.event === 'start');
+        await waitFor(() => starts().length === 2 && api.mcpServers().length === 1, 'the backend to be restarted', 30000);
+
+        const restarted = starts()[1];
+        assert.strictEqual(restarted.dangerousOperations, 'true');
+        assert.strictEqual(restarted.mcpWriteTools, 'true');
+        await waitFor(() => !isAlive(started.pid), 'the first backend to stop', 15000);
+
+        const [newMcpServer] = api.mcpServers();
+        assert.notStrictEqual(newMcpServer.version, mcpServer.version);
+        const newAnswer = await fetch(newMcpServer.url, { method: 'POST', headers: { ...newMcpServer.headers, 'Content-Type': 'application/json' }, body: '{}' });
+        assert.strictEqual(newAnswer.status, 200);
+
+        // The monitor stays open
+        assert.strictEqual(findDfmTabs().length, 1);
+
         // Closing everything stops the backend, with whatever it started, and the MCP server is gone with it
         await api.treeDataProvider.cleanup();
-        await waitFor(() => !isAlive(started.pid), 'the backend to stop', 15000);
+        await waitFor(() => !isAlive(restarted.pid), 'the backend to stop', 15000);
         assert.deepStrictEqual(api.mcpServers(), []);
     });
 

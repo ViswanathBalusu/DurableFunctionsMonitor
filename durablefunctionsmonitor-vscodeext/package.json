@@ -443,13 +443,57 @@
                 "durableFunctionsMonitor.mcp.enabled": {
                     "type": "boolean",
                     "default": true,
-                    "markdownDescription": "Offer every attached Task Hub to GitHub Copilot and the other agents of VS Code as an MCP server (`Durable Functions Monitor: <hub>`), with nothing to configure. The agents can then list, read and diagnose orchestrations and entities the way the monitor's own page does. Takes effect for backends started after the change."
+                    "markdownDescription": "Offer every attached Task Hub to GitHub Copilot and the other agents of VS Code as an MCP server (`Durable Functions Monitor: <hub>`), with nothing to configure. The agents can then list, read and diagnose orchestrations and entities the way the monitor's own page does. Running backends are restarted when this changes."
                 },
                 "durableFunctionsMonitor.mcp.writeTools": {
                     "type": "boolean",
                     "scope": "machine",
                     "default": false,
-                    "markdownDescription": "Also give the agents the tools that change a Task Hub: start, terminate, suspend, resume, rewind, restart, raise events, purge and the like. Off by default, so that an agent can only read. These tools are not marked read-only (and the ones that delete or stop something are marked destructive), so that VS Code can ask before an agent calls them. Takes effect for backends started after the change (detach and attach the Task Hub)."
+                    "markdownDescription": "Also give the agents the tools that change a Task Hub: start, terminate, suspend, resume, rewind, restart, raise events, purge and the like. Off by default, so that an agent can only read. These tools are not marked read-only (and the ones that delete or stop something are marked destructive), so that VS Code can ask before an agent calls them. This is what an agent needs for Update input & rewind; Replay and Restart in place also need `#durableFunctionsMonitor.dangerousOperations#`. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.readOnly": {
+                    "type": "boolean",
+                    "scope": "machine",
+                    "default": false,
+                    "markdownDescription": "Read-only mode: the monitor and the agents can look, and every operation that changes a Task Hub is refused. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.dangerousOperations": {
+                    "type": "boolean",
+                    "scope": "machine",
+                    "default": false,
+                    "markdownDescription": "Allow the operations that rewrite a Task Hub's storage and run activities again: **Replay** and **Restart in place**. They cannot be undone. Agents also need `#durableFunctionsMonitor.mcp.writeTools#` to use them. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.audit": {
+                    "type": "boolean",
+                    "scope": "machine",
+                    "default": false,
+                    "markdownDescription": "Record every operation that changes a Task Hub in an audit table of its storage account, and show it on the Activity screen. Only where the storage provider supports it. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.aggregationCacheSeconds": {
+                    "type": "integer",
+                    "default": 30,
+                    "minimum": 0,
+                    "maximum": 3600,
+                    "markdownDescription": "For how many seconds Overview, Failures and Storage may show a previously computed answer instead of scanning the Task Hub again. `0` turns the cache off. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.statsScanCap": {
+                    "type": "integer",
+                    "default": 50000,
+                    "minimum": 1,
+                    "markdownDescription": "The most instances one Overview or Failures scan reads. A scan that stops there says that its numbers are partial. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.tableScanParallelism": {
+                    "type": "integer",
+                    "default": 4,
+                    "minimum": 1,
+                    "maximum": 16,
+                    "markdownDescription": "How many parts of a Storage table a scan of the whole Task Hub reads at once. `1` sends one request at a time. Running backends are restarted when this changes."
+                },
+                "durableFunctionsMonitor.customTemplatesFolder": {
+                    "type": "string",
+                    "scope": "machine",
+                    "default": "",
+                    "markdownDescription": "Full path of a folder to load custom tab templates and Function Maps from, instead of the Storage account. Running backends are restarted when this changes."
                 }
             }
         }

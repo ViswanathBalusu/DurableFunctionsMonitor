@@ -110,12 +110,32 @@ The toolbar of the view has a gear for the settings of this extension. Its `...`
 
 Every Task Hub the extension is attached to is also an MCP server that VS Code hands to GitHub Copilot (and to any other agent in VS Code), the way the extensions of other databases do: no `mcp.json`, no token. It appears as **Durable Functions Monitor: <hub>** in the agent's tools once the Task Hub is attached, and goes away when it is detached. Ask Copilot "which orchestrations failed in the last hour, and why?" and it lists them, reads their histories and timelines, and groups the failures, through the same backend the monitor's page uses.
 
-By default the agents can only read. Two settings decide more:
+By default the agents can only read. What more they may do is up to the [feature settings](#feature-settings):
 
-* `durableFunctionsMonitor.mcp.enabled` (default `true`): `false` offers no MCP servers.
-* `durableFunctionsMonitor.mcp.writeTools` (default `false`): `true` also gives the agents the tools that change a Task Hub - start, terminate, suspend, resume, rewind, restart, raise events, purge. A machine setting, so a workspace cannot turn it on.
+| You want an agent to | Turn on |
+|---|---|
+| start, terminate, suspend, resume, rewind, restart, raise events, purge, **update input and rewind** | `mcp.writeTools` |
+| also **replay** and **restart in place** | `mcp.writeTools` and `dangerousOperations` |
 
-Both apply to backends started after the change: detach and attach the Task Hub. The tools are listed in the [backend's README](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents). This needs VS Code 1.101 or later; in an editor without the API the monitor works as before, without the MCP servers.
+Which tools there are also depends on the storage provider (Update input & rewind needs Azure Storage). The tools are listed in the [backend's README](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents). This needs VS Code 1.101 or later; in an editor without the API the monitor works as before, without the MCP servers.
+
+## Feature settings
+
+These turn features of the backend on and off, for the monitor's page and for the agents alike. All are under `durableFunctionsMonitor.` in the settings (the gear on the view's toolbar). When one changes, the running backends are restarted, their MCP servers with them, and open monitor tabs are loaded again.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `readOnly` | `false` | refuses every operation that changes a Task Hub |
+| `dangerousOperations` | `false` | allows Replay and Restart in place, which rewrite storage and cannot be undone |
+| `audit` | `false` | records every change in an audit table, shown on the Activity screen |
+| `mcp.enabled` | `true` | offers the attached Task Hubs to agents as MCP servers |
+| `mcp.writeTools` | `false` | gives the agents the tools that change a Task Hub |
+| `aggregationCacheSeconds` | `30` | how long Overview, Failures and Storage may reuse an answer (`0`: never) |
+| `statsScanCap` | `50000` | the most instances one Overview or Failures scan reads |
+| `tableScanParallelism` | `4` | how many parts of a table a full scan reads at once (1 to 16) |
+| `customTemplatesFolder` | empty | a folder with custom tab templates and Function Maps, instead of the Storage account |
+
+`readOnly`, `dangerousOperations`, `audit`, `mcp.writeTools` and `customTemplatesFolder` are machine settings, so a workspace cannot change them. The settings take the place of the `DFM_*` environment variables of the same meaning, whatever the environment VS Code was started in says; only a `DFM_MODE=ReadOnly` or a `DFM_CUSTOM_TEMPLATES_FOLDER` there still applies while the setting is off or empty.
 
 ## Prerequisites
 

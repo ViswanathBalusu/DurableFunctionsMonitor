@@ -17,12 +17,16 @@ import { StorageConnectionSettings } from '../connections/StorageConnectionSetti
 import { CoreToolsService } from '../coreTools/CoreToolsService';
 import { DotnetRuntimeService } from './DotnetRuntimeService';
 import { BackendStartError, FuncHost } from './FuncHost';
-import { buildBackendEnvironment, getHubNameWithoutSchema, getSchemaName } from './backendEnvironment';
+import { buildBackendEnvironment, getFeatureEnvironment, getHubNameWithoutSchema, getSchemaName } from './backendEnvironment';
 import { type BackendEndpoint, getBackendUrl, parseBackendBaseUrl } from './backendUrl';
 import { findFreePort } from './ports';
 
 // How many times a backend is started again on another port, when the port that was picked turns out not to be available
 const MaxPortAttempts = 3;
+
+function createNonce(): string {
+    return crypto.randomBytes(64).toString('base64');
+}
 
 // Responsible for running the backend process
 export class BackendProcess {
@@ -64,6 +68,7 @@ export class BackendProcess {
     async cleanup(): Promise<void> {
 
         this._backendPromise = null;
+        this._stops++;
 
         const wasRunning = !!this._backendUrl;
         this._backendUrl = '';
@@ -93,6 +98,45 @@ export class BackendProcess {
         return this._backendPromise;
     }
 
+    // Starts the backend again, if it was started with other feature settings than there are now.
+    // Resolves to true when it did, and to false when there was nothing to do.
+    async restartIfFeaturesChanged(): Promise<boolean> {
+
+        const starting = this._backendPromise;
+        if (!starting) {
+            return false;
+        }
+
+        // A backend that is still starting is let finish first: stopping it would look like a failure to start
+        try {
+            await starting;
+        } catch {
+            return false;
+        }
+
+        if (starting !== this._backendPromise || this._startedWith === JSON.stringify(getFeatureEnvironment(Settings()))) {
+            return false;
+        }
+
+        this._log('The settings have changed. Restarting the backend...');
+
+        const stopped = this.cleanup();
+        const stops = this._stops;
+
+        // Another nonce, so that VS Code asks the MCP server for its tools again, even on the same port
+        this._backendCommunicationNonce = createNonce();
+
+        await stopped;
+
+        // Detached while it was stopping
+        if (stops !== this._stops) {
+            return false;
+        }
+
+        await this.getBackend();
+        return true;
+    }
+
     // Promise that resolves when the backend is started successfully
     private _backendPromise: Promise<void> | null = null;
 
@@ -103,7 +147,13 @@ export class BackendProcess {
     private _eventualBinariesFolder: string = '';
 
     // A nonce for communicating with the backend
-    private _backendCommunicationNonce = crypto.randomBytes(64).toString('base64');
+    private _backendCommunicationNonce = createNonce();
+
+    // How many times the backend was stopped
+    private _stops = 0;
+
+    // The feature settings the running backend was started with
+    private _startedWith = '';
 
     // The running func
     private _host?: FuncHost;
@@ -197,8 +247,8 @@ export class BackendProcess {
             this._log(`Attempting to start the backend from ${this._eventualBinariesFolder} on ${backendUrl}...`);
 
             const settings = Settings();
-            const env = buildBackendEnvironment({ ...process.env, ...extraEnv }, this._storageConnectionSettings, this._backendCommunicationNonce,
-                { enabled: settings.mcpEnabled, writeTools: settings.mcpWriteTools });
+            const env = buildBackendEnvironment({ ...process.env, ...extraEnv }, this._storageConnectionSettings, this._backendCommunicationNonce, settings);
+            this._startedWith = JSON.stringify(getFeatureEnvironment(settings));
 
             const host = new FuncHost({ funcPath, workingFolder: this._eventualBinariesFolder, port, env, log: this._log });
             this._host = host;
