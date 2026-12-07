@@ -14,7 +14,7 @@ namespace DurableFunctionsMonitor.DotNetIsolated
         /// <summary>
         /// Name of the underlying storage provider, as reported by /about and used by the UI for display only
         /// (behaviour is driven by /about.capabilities, never by this name).
-        /// Known values: "AzureStorage" (the default), "MsSql", "Netherite".
+        /// Known values: "AzureStorage" (the default), "MsSql", "Netherite", "DurableTaskScheduler".
         /// </summary>
         public string ProviderName { get; set; } = "AzureStorage";
 

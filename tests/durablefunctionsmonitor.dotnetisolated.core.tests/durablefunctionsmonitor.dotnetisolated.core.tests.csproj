@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\durablefunctionsmonitor.dotnetisolated.core\durablefunctionsmonitor.dotnetisolated.core.csproj" />
+    <ProjectReference Include="..\..\durablefunctionsmonitor.dotnetisolated.dts\durablefunctionsmonitor.dotnetisolated.dts.csproj" />
   </ItemGroup>
 
 </Project>

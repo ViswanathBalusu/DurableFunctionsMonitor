@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+    <metadata minClientVersion="2.5">
+        <id>$id$</id>
+        <version>$version$</version>
+        <requireLicenseAcceptance>false</requireLicenseAcceptance>
+        <description>DurableFunctionsMonitor.DotNetIsolated.Dts</description>
+        <readme>README.md</readme>
+        <authors>DurableFunctionsMonitor</authors>
+        <repository type="git" url="https://github.com/ViswanathBalusu/DurableFunctionsMonitor" />
+        <license type="file">LICENSE.txt</license>
+
+        <!--
+            nuget pack infers nothing from a hand-written .nuspec: this list is the ONLY thing that
+            puts an assembly next to the lib/ DLLs below in a consumer's Function App. This
+            package ships durablefunctionsmonitor.dotnetisolated.core.dll too - the Durable Task Scheduler provider only replaces the DfmExtensionPoints routines, it does not replace the assembly - so
+            everything core.dll compiled against has to be declared here as well, even the Azure
+            Storage clients it never calls on this provider: an assembly reference that cannot be
+            resolved is a FileNotFoundException, and the runtime does not care that the code path is
+            unreachable.
+
+            There is one <group> per target framework in lib/ (net10.0 and net11.0, the TargetFrameworks of
+            Directory.Build.props), and NuGet hands a consumer only the group of the framework it picked, so
+            each group is a complete list on its own.
+
+            So each group has to cover every <PackageReference> of every .csproj whose assembly is packed into
+            lib/ below, at a version no lower than the one that project builds against.
+            scripts/harness/verify-nuspec-dependencies.mjs enforces exactly that, in CI before packing.
+            Entries beyond that (the Durable Task Scheduler extension) are what the consumer's own
+            Function App needs.
+        -->
+        <dependencies>
+            <group targetFramework="net10.0">
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.AzureManaged" version="1.12.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" version="2.1.1" />
+                <dependency id="ModelContextProtocol.AspNetCore" version="2.4.1" />
+                <dependency id="Azure.Data.Tables" version="12.13.0" />
+                <dependency id="Azure.Storage.Blobs" version="12.30.2" />
+                <dependency id="Azure.Storage.Queues" version="12.28.2" />
+                <dependency id="Azure.Identity" version="1.21.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
+                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Newtonsoft.Json" version="13.0.4" />
+            </group>
+            <group targetFramework="net11.0">
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.AzureManaged" version="1.12.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" version="2.1.1" />
+                <dependency id="ModelContextProtocol.AspNetCore" version="2.4.1" />
+                <dependency id="Azure.Data.Tables" version="12.13.0" />
+                <dependency id="Azure.Storage.Blobs" version="12.30.2" />
+                <dependency id="Azure.Storage.Queues" version="12.28.2" />
+                <dependency id="Azure.Identity" version="1.21.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
+                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Newtonsoft.Json" version="13.0.4" />
+            </group>
+        </dependencies>
+        <!-- DfMon's HTTP endpoints run on the ASP.NET Core integration of the Functions worker (the MCP endpoint is served by the
+             MCP C# SDK's ASP.NET Core transport), so the consumer's Function App runs on the ASP.NET Core shared framework -->
+        <frameworkReferences>
+            <group targetFramework="net10.0">
+                <frameworkReference name="Microsoft.AspNetCore.App" />
+            </group>
+            <group targetFramework="net11.0">
+                <frameworkReference name="Microsoft.AspNetCore.App" />
+            </group>
+        </frameworkReferences>
+
+    </metadata>
+
+    <files>
+        <file src="..\output\durablefunctionsmonitor.dotnetisolated.core.dll" target="lib/net10.0" />
+        <file src="..\output\durablefunctionsmonitor.dotnetisolated.dts.dll" target="lib/net10.0" />
+        <file src="..\output\durablefunctionsmonitor.dotnetisolated.dts.xml" target="lib/net10.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.core.dll" target="lib/net11.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.dts.dll" target="lib/net11.0" />
+        <file src="..\output-net11.0\durablefunctionsmonitor.dotnetisolated.dts.xml" target="lib/net11.0" />
+        <file src="..\..\durablefunctionsmonitor.dotnetisolated\durablefunctionsmonitor.dotnetisolated.targets" target="build/$id$.targets" />
+        <file src="..\output\*" target="/" />
+        <file src="..\output\.azurefunctions\**" target="/.azurefunctions" />
+        <file src="..\output\runtimes\**" target="/runtimes" />
+        <file src="..\output\DfmStatics\**" target="/DfmStatics" />
+    </files>
+</package>

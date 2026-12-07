@@ -14,12 +14,14 @@
     <Project Path="durablefunctionsmonitor.dotnetisolated/durablefunctionsmonitor.dotnetisolated.csproj" />
     <Project Path="durablefunctionsmonitor.dotnetisolated.mssql/durablefunctionsmonitor.dotnetisolated.mssql.csproj" />
     <Project Path="durablefunctionsmonitor.dotnetisolated.netherite/durablefunctionsmonitor.dotnetisolated.netherite.csproj" />
+    <Project Path="durablefunctionsmonitor.dotnetisolated.dts/durablefunctionsmonitor.dotnetisolated.dts.csproj" />
   </Folder>
 
   <Folder Name="/custom-backends/">
     <Project Path="custom-backends/dotnetIsolated/Dfm.DotNetIsolated.csproj" />
     <Project Path="custom-backends/dotnetIsolated-mssql/Dfm.DotNetIsolatedMsSql.csproj" />
     <Project Path="custom-backends/dotnetIsolated-netherite/Dfm.DotNetIsolatedNetherite.csproj" />
+    <Project Path="custom-backends/dotnetIsolated-dts/Dfm.DotNetIsolatedDts.csproj" />
   </Folder>
 
   <Folder Name="/clients/">

@@ -156,7 +156,7 @@ Every screen, setting and environment variable of this version is described in [
 * [durablefunctionsmonitor.dotnetisolated](durablefunctionsmonitor.dotnetisolated) - a .NET Isolated Function project, that references [durablefunctionsmonitor.dotnetisolated.core](durablefunctionsmonitor.dotnetisolated.core) and can be deployed as a standalone Function App instance.
 * [durablefunctionsmonitor.svelte](durablefunctionsmonitor.svelte) - client UI implementation. A Svelte 5 app written in TypeScript, built with Vite. Compiled HTML/JS/CSS statics from this project are then served by the backends. See [docs/ui.md](docs/ui.md).
 * [durablefunctionsmonitor-vscodeext](durablefunctionsmonitor-vscodeext) - VsCode extension implementation, written in TypeScript.
-* [custom-backends](custom-backends) - a set of backend implementations for non-default storage providers (e.g. for [MSSQL](custom-backends/dotnetIsolated-mssql) and [Netherite](custom-backends/dotnetIsolated-netherite)).
+* [custom-backends](custom-backends) - a set of backend implementations for non-default storage providers (e.g. for [MSSQL](custom-backends/dotnetIsolated-mssql), [Netherite](custom-backends/dotnetIsolated-netherite) and the [Durable Task Scheduler](custom-backends/dotnetIsolated-dts)).
 
 ## Contributing
 

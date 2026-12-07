@@ -189,13 +189,17 @@ jobs:
       run: |
         dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net10.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-netherite/output
         dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net11.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-netherite/output-net11.0
+    - name: dotnet publish dotnetIsolated-dts
+      run: |
+        dotnet publish custom-backends/dotnetIsolated-dts -c Release -f net10.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-dts/output
+        dotnet publish custom-backends/dotnetIsolated-dts -c Release -f net11.0 -p:Version=${{ inputs.version }} --output drop/dotnetIsolated-dts/output-net11.0
 
     # Building nuget packages
 
     - name: copy LICENSE.txt and README.md into each publish output
       run: |
         set -euo pipefail
-        for d in durablefunctionsmonitor.dotnetisolated dotnetIsolated-mssql dotnetIsolated-netherite; do
+        for d in durablefunctionsmonitor.dotnetisolated dotnetIsolated-mssql dotnetIsolated-netherite dotnetIsolated-dts; do
           cp durablefunctionsmonitor.dotnetisolated/LICENSE.txt drop/$d/output/
         done
         # nuget pack sweeps everything in each publish output into the package root (the nuspec's
@@ -204,6 +208,7 @@ jobs:
         cp durablefunctionsmonitor.dotnetisolated.core/README.md      drop/durablefunctionsmonitor.dotnetisolated/output/
         cp durablefunctionsmonitor.dotnetisolated.mssql/README.md     drop/dotnetIsolated-mssql/output/
         cp durablefunctionsmonitor.dotnetisolated.netherite/README.md drop/dotnetIsolated-netherite/output/
+        cp durablefunctionsmonitor.dotnetisolated.dts/README.md       drop/dotnetIsolated-dts/output/
 
     - name: Install latest nuget.exe
       uses: nuget/setup-nuget@v4
@@ -226,6 +231,7 @@ jobs:
         pack durablefunctionsmonitor.dotnetisolated DurableFunctionsMonitor.DotNetIsolated
         pack dotnetIsolated-mssql               DurableFunctionsMonitor.DotNetIsolated.MsSql
         pack dotnetIsolated-netherite           DurableFunctionsMonitor.DotNetIsolated.Netherite
+        pack dotnetIsolated-dts                 DurableFunctionsMonitor.DotNetIsolated.Dts
         ls -la drop/packages
 
     # Building the vscode extension.

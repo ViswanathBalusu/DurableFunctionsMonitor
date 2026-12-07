@@ -171,7 +171,7 @@ jobs:
       run: |
         set -euo pipefail
         REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
-        for name in durablefunctionsmonitor durablefunctionsmonitor.mssql durablefunctionsmonitor.netherite; do
+        for name in durablefunctionsmonitor durablefunctionsmonitor.mssql durablefunctionsmonitor.netherite durablefunctionsmonitor.dts; do
           {
             echo "${name//./_}<<TAGS_EOF"
             echo "$REGISTRY/$name:$VERSION"
@@ -206,3 +206,11 @@ jobs:
         file: ./custom-backends/dotnetIsolated-netherite/Dockerfile
         push: true
         tags: ${{ steps.tags.outputs.durablefunctionsmonitor_netherite }}
+
+    - name: build and push custom-backends/dotnetIsolated-dts
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: ./custom-backends/dotnetIsolated-dts/Dockerfile
+        push: true
+        tags: ${{ steps.tags.outputs.durablefunctionsmonitor_dts }}
