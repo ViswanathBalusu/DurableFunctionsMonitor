@@ -3,7 +3,9 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
-# Unreleased
+# Version 8.0.1
+
+- **The Durable Task Scheduler is supported.** The new `CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts` package injects DfMon into an app that uses the scheduler, and there is a container image for it. Instances, history, every action on an instance, Stats, Failures, Children and Restart in place work. Storage health, the audit trail, Update input & rewind and Replay do not exist there, so the UI hides or disables them. This is for apps and containers: the extension itself does not attach to a scheduler.
 
 - **Every feature of the backend has a setting.** New: `readOnly`, `dangerousOperations` (Replay and Restart in place), `audit`, `aggregationCacheSeconds`, `statsScanCap`, `tableScanParallelism` and `customTemplatesFolder`, next to the `mcp.*` ones. `DFM_DANGEROUS_OPERATIONS_ENABLED` and `DFM_AUDIT_ENABLED` of the environment VS Code was started in are no longer passed through: use the settings.
 

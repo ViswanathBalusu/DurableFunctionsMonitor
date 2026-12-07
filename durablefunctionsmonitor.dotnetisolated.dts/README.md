@@ -62,7 +62,6 @@ The Durable Task Scheduler keeps its state in a managed service that is reached 
 | `DFM_NONCE` | set to `i_sure_know_what_i_am_doing` to disable authentication entirely (local development only) |
 | `DFM_MODE` | `ReadOnly` hides every write action; anything else (or unset) is normal read/write mode |
 | `DFM_HUB_NAME` | the task hub(s) DfMon may show, overriding discovery |
-
 | `DFM_STATS_CAP` | the most instances one Stats or Failures scan reads |
 | `DFM_AGGREGATION_CACHE_SECONDS` | how long Stats may serve a previously computed answer for the same query instead of querying the scheduler again (default 30; 0 disables caching) |
 | `DFM_DANGEROUS_OPERATIONS_ENABLED` | `true` turns on restart in place |
