@@ -6,6 +6,10 @@ List/monitor/debug your Azure Durable Functions inside VsCode.
 
 ![Overview](https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-overview.png)
 
+## What's new in 8.1.0
+
+* **The Durable Task Scheduler.** Attach with its connection string, or open a project that uses it: see [Durable Task Scheduler](#durable-task-scheduler).
+
 ## What's new in 8.0.1
 
 * **A setting for every feature of the backend.** Read-only mode, dangerous operations (Replay and Restart in place), the audit trail, the scan and cache limits and the custom templates folder, next to the MCP ones: see [Feature settings](#feature-settings).

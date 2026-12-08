@@ -2,7 +2,7 @@
     "name": "durablefunctionsmonitor-reimagined",
     "displayName": "Durable Functions Monitor Reimagined",
     "description": "Monitoring/debugging UI tool for Azure Durable Functions",
-    "version": "8.0.1",
+    "version": "8.1.0",
     "publisher": "DurableFunctionsMonitor",
     "license": "MIT",
     "icon": "logo.png",

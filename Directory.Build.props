@@ -20,7 +20,7 @@
     That suffix is deliberately not one publish-nuget.yml accepts: previews live there.
   -->
   <PropertyGroup>
-    <VersionPrefix>8.0.1</VersionPrefix>
+    <VersionPrefix>8.1.0</VersionPrefix>
   </PropertyGroup>
 
   <!--

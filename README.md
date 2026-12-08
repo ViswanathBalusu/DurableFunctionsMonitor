@@ -24,8 +24,9 @@ A monitoring/debugging UI tool for Azure Durable Functions
 [![Required VS Code version](https://badgen.net/badge/VS%20Code/%3E%3D1.101/blue)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
 [![Container images](https://badgen.net/badge/container%20images/ghcr.io/blue)](https://github.com/ViswanathBalusu?tab=packages&repo_name=DurableFunctionsMonitor)
 
-## New in 8.0
+## New in 8
 
+* **The VS Code extension attaches to the Durable Task Scheduler** (8.1.0), by connection string or from a project that uses it. No Storage account is needed. See [Durable Task Scheduler](durablefunctionsmonitor-vscodeext/README.md#durable-task-scheduler).
 * **A backend for the Durable Task Scheduler** (8.0.1). A new package, [`CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts), and a container image for it. What a scheduler cannot do, the UI hides or disables: see [Storage providers](#storage-providers).
 * **The MCP server for agents runs on the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)** (8.0.0). The tools are the same. This is a breaking change for injected apps: build the host with `ConfigureFunctionsWebApplication`.
 * **The VS Code extension has a setting for every feature of its backend** (8.0.1), so an agent can be allowed to change a Task Hub, replay and restart in place included, without environment variables. A changed setting applies at once. See [Feature settings](durablefunctionsmonitor-vscodeext/README.md#feature-settings).
@@ -174,7 +175,7 @@ Every screen, setting and environment variable of this version is described in [
 | Azure Storage | [`DurableFunctionsMonitor.DotNetIsolated`](durablefunctionsmonitor.dotnetisolated.core) | `durablefunctionsmonitor` | yes |
 | MSSQL | [`DurableFunctionsMonitor.DotNetIsolated.MsSql`](durablefunctionsmonitor.dotnetisolated.mssql) | `durablefunctionsmonitor.mssql` | yes |
 | Netherite | [`DurableFunctionsMonitor.DotNetIsolated.Netherite`](durablefunctionsmonitor.dotnetisolated.netherite) | `durablefunctionsmonitor.netherite` | yes |
-| Durable Task Scheduler | [`DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts) | `durablefunctionsmonitor.dts` | from the release after 8.0.1 |
+| Durable Task Scheduler | [`DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts) | `durablefunctionsmonitor.dts` | yes, from 8.1.0 |
 
 Providers differ in what they can do. The [capability matrix](docs/ui.md#what-the-backend-decides) says which screens and operations each one has.
 
