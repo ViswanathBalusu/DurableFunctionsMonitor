@@ -4,12 +4,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { SchedulerConnStringEnvironmentVariableName } from '../constants';
 import { ConnStringUtils } from './ConnStringUtils';
 import { StorageConnectionSettings } from './StorageConnectionSettings';
 
 export type HostJsonInfo = {
     hubName?: string,
-    storageProviderType: 'default' | 'mssql' | 'netherite',
+    storageProviderType: 'default' | 'mssql' | 'netherite' | 'scheduler',
     connectionStringName: string,
     schemaName?: string,
     otherConnectionStringName?: string
@@ -91,6 +92,10 @@ export class LocalProject {
                     result.connectionStringName = durableTask.storageProvider.StorageConnectionName || 'AzureWebJobsStorage';
                     result.otherConnectionStringName = durableTask.storageProvider.EventHubsConnectionName || 'EventHubsConnection';
                     break;
+                case 'azuremanaged':
+                    result.storageProviderType = 'scheduler';
+                    result.connectionStringName = durableTask.storageProvider.connectionStringName || SchedulerConnStringEnvironmentVariableName;
+                    break;
                 default:
                     result.connectionStringName = durableTask.storageProvider.connectionStringName;
             }
@@ -137,6 +142,17 @@ export class LocalProject {
             }
 
             return new StorageConnectionSettings(sqlConnectionString, `${hostJson.schemaName || 'dt'}/${hubName || 'dbo'}`);
+        }
+
+        if (hostJson.storageProviderType === 'scheduler') {
+
+            const schedulerConnString = this.getValueFromLocalSettings(hostJson.connectionStringName);
+            if (!ConnStringUtils.GetSchedulerEndpoint(schedulerConnString)) {
+                return null;
+            }
+
+            // 'default' is the Task Hub of a scheduler that was never told otherwise
+            return new StorageConnectionSettings(schedulerConnString, hubName || ConnStringUtils.GetSchedulerTaskHub(schedulerConnString) || 'default');
         }
 
         if (!hubName) {

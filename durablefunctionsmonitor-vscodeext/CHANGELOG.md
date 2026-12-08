@@ -3,6 +3,10 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Unreleased
+
+- **The extension attaches to the Durable Task Scheduler.** Give **Attach to Task Hub...** the scheduler's connection string (`Endpoint=...;Authentication=...`), or open a project whose host.json uses the `azureManaged` provider. The Task Hubs you attach to are remembered under the scheduler, since a scheduler cannot be asked for them, and each is an MCP server for agents like any other. No Storage account is needed. What the scheduler cannot do (Storage health, the audit trail, Update input & rewind, Replay, deleting a Task Hub) is hidden, disabled or refused.
+
 # Version 8.0.1
 
 - **The Durable Task Scheduler is supported.** The new `CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts` package injects DfMon into an app that uses the scheduler, and there is a container image for it. Instances, history, every action on an instance, Stats, Failures, Children and Restart in place work. Storage health, the audit trail, Update input & rewind and Replay do not exist there, so the UI hides or disables them. This is for apps and containers: the extension itself does not attach to a scheduler.

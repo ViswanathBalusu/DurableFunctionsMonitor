@@ -365,6 +365,14 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
 
                                 hubNames = await taskHubsCollector.getTaskHubNamesFromNetheriteStorageWithKey(ConnStringUtils.GetAccountKey(connString));
 
+                            } else if (ConnStringUtils.GetSchedulerEndpoint(connString)) {
+
+                                iconPath = this.icon(isAttached ? 'storageAccountAttached.svg' : 'storageAccount.svg');
+                                tooltip = 'Durable Task Scheduler';
+
+                                // The ones that were attached to: a scheduler cannot be asked
+                                hubNames = this._connStringRepo.getPersistedConnStringData(connString)?.taskHubs ?? [];
+
                             } else if (ConnStringUtils.GetSqlServerName(connString)) {
 
                                 // This looks like MSSQL
@@ -657,6 +665,11 @@ export class MonitorTreeDataProvider implements vscode.TreeDataProvider<vscode.T
         }
 
         const connSettings = new StorageConnectionSettings(taskHubItem.storageConnString, taskHubItem.hubName);
+
+        if (connSettings.isScheduler) {
+            vscode.window.showErrorMessage('Deleting Task Hubs is not supported for the Durable Task Scheduler');
+            return;
+        }
 
         if (connSettings.isMsSql) {
             vscode.window.showErrorMessage('Deleting Task Hubs is not supported for MSSQL Durability Provider');

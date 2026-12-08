@@ -298,7 +298,11 @@ export class BackendProcess {
             return customBinariesFolder;
         }
 
-        if (this._storageConnectionSettings.isMsSql) {
+        if (this._storageConnectionSettings.isScheduler) {
+
+            return path.join(this._extensionRootFolder, 'custom-backends', 'dotnetIsolated-dts');
+
+        } else if (this._storageConnectionSettings.isMsSql) {
 
             return path.join(this._extensionRootFolder, 'custom-backends', 'dotnetIsolated-mssql');
 

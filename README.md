@@ -174,7 +174,7 @@ Every screen, setting and environment variable of this version is described in [
 | Azure Storage | [`DurableFunctionsMonitor.DotNetIsolated`](durablefunctionsmonitor.dotnetisolated.core) | `durablefunctionsmonitor` | yes |
 | MSSQL | [`DurableFunctionsMonitor.DotNetIsolated.MsSql`](durablefunctionsmonitor.dotnetisolated.mssql) | `durablefunctionsmonitor.mssql` | yes |
 | Netherite | [`DurableFunctionsMonitor.DotNetIsolated.Netherite`](durablefunctionsmonitor.dotnetisolated.netherite) | `durablefunctionsmonitor.netherite` | yes |
-| Durable Task Scheduler | [`DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts) | `durablefunctionsmonitor.dts` | no |
+| Durable Task Scheduler | [`DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts) | `durablefunctionsmonitor.dts` | from the release after 8.0.1 |
 
 Providers differ in what they can do. The [capability matrix](docs/ui.md#what-the-backend-decides) says which screens and operations each one has.
 

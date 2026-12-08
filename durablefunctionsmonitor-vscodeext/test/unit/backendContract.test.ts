@@ -114,6 +114,37 @@ describe('The contract with the backend', () => {
         }
     });
 
+    test('the Durable Task Scheduler variables are the ones its package and its backend read', () => {
+
+        const repo = path.resolve(__dirname, '../../..');
+        const read = (file: string) => fs.readFileSync(path.join(repo, file), 'utf8');
+
+        const dts = read('durablefunctionsmonitor.dotnetisolated.dts/ExtensionMethods.cs');
+        for (const variable of [SharedConstants.SchedulerConnStringEnvironmentVariableName, SharedConstants.SchedulerTaskHubEnvironmentVariableName,
+            SharedConstants.SchedulerConnStringNameEnvironmentVariableName]) {
+            expect(dts, `ExtensionMethods.cs of the scheduler package does not know ${variable}`).toContain(`"${variable}"`);
+        }
+
+        // The backend the extension ships takes the connection and the Task Hub from those
+        const durableTask = JSON.parse(read('custom-backends/dotnetIsolated-dts/host.json')).extensions.durableTask;
+        expect(durableTask.hubName).toBe(`%${SharedConstants.SchedulerTaskHubEnvironmentVariableName}%`);
+        expect(durableTask.storageProvider.connectionStringName).toBe(SharedConstants.SchedulerConnStringEnvironmentVariableName);
+    });
+
+    test('the VSIX is built with every custom backend the extension starts', () => {
+
+        const repo = path.resolve(__dirname, '../../..');
+        const starts = fs.readFileSync(path.join(repo, 'durablefunctionsmonitor-vscodeext/src/backend/BackendProcess.ts'), 'utf8');
+        const build = fs.readFileSync(path.join(repo, '.github/workflows/build.yml'), 'utf8');
+
+        const names = [...starts.matchAll(/'custom-backends', '([\w-]+)'/g)].map(m => m[1]);
+        expect(names).toContain('dotnetIsolated-dts');
+
+        for (const name of names) {
+            expect(build, `build.yml does not copy ${name} into the extension`).toContain(`durablefunctionsmonitor-vscodeext/custom-backends/${name}`);
+        }
+    });
+
     test('the default backendBaseUrl of the manifest leads to the API path of the backend', () => {
 
         const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'));

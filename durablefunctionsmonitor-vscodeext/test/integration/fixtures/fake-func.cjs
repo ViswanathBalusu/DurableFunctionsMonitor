@@ -26,7 +26,7 @@ function record(event) {
     }
 }
 
-record({ event: 'start', pid: process.pid, port, cwd: process.cwd(), storage: process.env.AzureWebJobsStorage, workerRuntime: process.env.FUNCTIONS_WORKER_RUNTIME, hasNonce: !!nonce, mcpEnabled: process.env.DFM_MCP_ENABLED, mcpWriteTools: process.env.DFM_MCP_WRITE_TOOLS_ENABLED, dangerousOperations: process.env.DFM_DANGEROUS_OPERATIONS_ENABLED, mode: process.env.DFM_MODE });
+record({ event: 'start', pid: process.pid, port, cwd: process.cwd(), storage: process.env.AzureWebJobsStorage, workerRuntime: process.env.FUNCTIONS_WORKER_RUNTIME, hasNonce: !!nonce, mcpEnabled: process.env.DFM_MCP_ENABLED, mcpWriteTools: process.env.DFM_MCP_WRITE_TOOLS_ENABLED, dangerousOperations: process.env.DFM_DANGEROUS_OPERATIONS_ENABLED, mode: process.env.DFM_MODE, scheduler: process.env.DURABLE_TASK_SCHEDULER_CONNECTION_STRING, taskHub: process.env.TASKHUB_NAME });
 
 // What func prints while it starts: a little noise on stderr is normal
 console.log('Azure Functions Core Tools (fake)');

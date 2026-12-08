@@ -291,18 +291,20 @@ export class MonitorViewList {
         // What the current project says, to be suggested
         const projectPath = getFirstWorkspaceProjectFolder();
         const project = projectPath ? createLocalProject(projectPath, this._log) : undefined;
+        const hostJson = project?.readHostJson();
 
         return new Promise<StorageConnectionSettings | null>((resolve, reject) => {
 
             // Asking the user for Connection String
             let connStringToShow = '';
-            const connStringFromLocalSettings = project?.getValueFromLocalSettings('AzureWebJobsStorage') ?? '';
+            const connStringSettingName = hostJson?.storageProviderType === 'scheduler' ? hostJson.connectionStringName : 'AzureWebJobsStorage';
+            const connStringFromLocalSettings = project?.getValueFromLocalSettings(connStringSettingName) ?? '';
 
             if (connStringFromLocalSettings) {
                 connStringToShow = ConnStringUtils.MaskStorageConnString(connStringFromLocalSettings);
             }
 
-            vscode.window.showInputBox({ value: connStringToShow, prompt: 'Storage or MSSQL Connection String', ignoreFocusOut: true })
+            vscode.window.showInputBox({ value: connStringToShow, prompt: 'Storage, MSSQL or Durable Task Scheduler Connection String', ignoreFocusOut: true })
                 .then(connStringInput => {
 
                     if (!connStringInput) {
@@ -323,7 +325,14 @@ export class MonitorViewList {
 
                     isMsSql = !!ConnStringUtils.GetSqlServerName(connString);
 
-                    const hostJson = project?.readHostJson();
+                    const isScheduler = !!ConnStringUtils.GetSchedulerEndpoint(connString);
+
+                    // A scheduler's connection string may name the Task Hub, and then there is nothing to ask
+                    const schedulerTaskHub = isScheduler ? ConnStringUtils.GetSchedulerTaskHub(connString) : '';
+                    if (schedulerTaskHub) {
+                        resolve(new StorageConnectionSettings(connString, schedulerTaskHub));
+                        return;
+                    }
 
                     // Asking the user for Hub Name
                     let hubName = '';
@@ -362,14 +371,14 @@ export class MonitorViewList {
 
                     } else {
 
-                        hubPick.placeholder = isMsSql ? 'dbo' : 'DurableFunctionsHub';
+                        hubPick.placeholder = isMsSql ? 'dbo' : isScheduler ? 'default' : 'DurableFunctionsHub';
                     }
 
                     hubPick.items = [{
                         label: hubPick.placeholder
                     }];
 
-                    if (!isMsSql) {
+                    if (!isMsSql && !isScheduler) {
 
                         // Loading other hub names directly from Table Storage
 

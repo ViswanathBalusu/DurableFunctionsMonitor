@@ -96,6 +96,17 @@ export function buildBackendEnvironment(baseEnv: NodeJS.ProcessEnv, connSettings
     delete env[SharedConstants.MsSqlConnStringEnvironmentVariableName];
     delete env[SharedConstants.HubNameEnvironmentVariableName];
     delete env[SharedConstants.MsSqlSchemaNameEnvironmentVariableName];
+    delete env[SharedConstants.SchedulerConnStringNameEnvironmentVariableName];
+
+    if (connSettings.isScheduler) {
+
+        // A connection to a scheduler is a connection to one Task Hub, and it needs no Storage account
+        env[SharedConstants.SchedulerConnStringEnvironmentVariableName] = ConnStringUtils.SetSchedulerTaskHub(connSettings.storageConnString, connSettings.hubName);
+        env[SharedConstants.SchedulerTaskHubEnvironmentVariableName] = connSettings.hubName;
+        env[SharedConstants.HubNameEnvironmentVariableName] = connSettings.hubName;
+
+        return env;
+    }
 
     if (connSettings.isMsSql) {
 

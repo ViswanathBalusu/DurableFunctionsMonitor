@@ -12,6 +12,10 @@ export const MsSqlConnStringEnvironmentVariableName = 'DFM_SQL_CONNECTION_STRING
 export const MsSqlSchemaNameEnvironmentVariableName = 'AzureFunctionsJobHost__extensions__durableTask__storageProvider__schemaName';
 export const HubNameEnvironmentVariableName = 'DFM_HUB_NAME';
 export const EventHubsConnStringEnvironmentVariableName = 'EventHubsConnection';
+// What the host.json of the Durable Task Scheduler backend takes its connection and its Task Hub from
+export const SchedulerConnStringEnvironmentVariableName = 'DURABLE_TASK_SCHEDULER_CONNECTION_STRING';
+export const SchedulerTaskHubEnvironmentVariableName = 'TASKHUB_NAME';
+export const SchedulerConnStringNameEnvironmentVariableName = 'AzureFunctionsJobHost__extensions__durableTask__storageProvider__connectionStringName';
 export const McpEnabledEnvironmentVariableName = 'DFM_MCP_ENABLED';
 export const McpWriteToolsEnvironmentVariableName = 'DFM_MCP_WRITE_TOOLS_ENABLED';
 export const ModeEnvironmentVariableName = 'DFM_MODE';

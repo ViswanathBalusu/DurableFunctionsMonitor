@@ -246,6 +246,7 @@ jobs:
         mkdir -p durablefunctionsmonitor-vscodeext/custom-backends
         cp -r drop/dotnetIsolated-mssql/output     durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-mssql
         cp -r drop/dotnetIsolated-netherite/output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-netherite
+        cp -r drop/dotnetIsolated-dts/output       durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-dts
 
     - name: npm ci durablefunctionsmonitor-vscodeext
       run: npm ci

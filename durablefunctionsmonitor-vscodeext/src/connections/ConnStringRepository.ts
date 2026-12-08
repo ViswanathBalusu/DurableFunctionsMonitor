@@ -91,6 +91,17 @@ export class ConnStringRepository {
             connStringMap[connSettings.connStringHashKey] = {};
         }
 
+        // A scheduler cannot be asked for its Task Hubs, so the ones the user attaches to are remembered
+        if (connSettings.isScheduler) {
+
+            const entry = connStringMap[connSettings.connStringHashKey];
+            const isKnown = entry.taskHubs?.some(h => h.toLowerCase() === connSettings.hubName.toLowerCase());
+
+            if (!isKnown) {
+                entry.taskHubs = [...(entry.taskHubs ?? []), connSettings.hubName];
+            }
+        }
+
         await this._context.secrets.store(connSettings.connStringHashKey, connSettings.storageConnString);
 
         if (connSettings.eventHubsConnString) {

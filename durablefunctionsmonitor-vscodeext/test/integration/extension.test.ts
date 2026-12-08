@@ -305,9 +305,10 @@ suite('Durable Functions Monitor', () => {
         await setUserSetting('mcp.writeTools', true);
 
         const starts = () => readFakeFuncLog(logFile).filter(e => e.event === 'start');
-        await waitFor(() => starts().length === 2 && api.mcpServers().length === 1, 'the backend to be restarted', 30000);
+        // Two changes make one restart, or two on a machine slow enough to apply the first one before the second is written
+        await waitFor(() => starts().length >= 2 && starts().at(-1).mcpWriteTools === 'true' && api.mcpServers().length === 1, 'the backend to be restarted', 30000);
 
-        const restarted = starts()[1];
+        const restarted = starts().at(-1);
         assert.strictEqual(restarted.dangerousOperations, 'true');
         assert.strictEqual(restarted.mcpWriteTools, 'true');
         await waitFor(() => !isAlive(started.pid), 'the first backend to stop', 15000);
@@ -324,6 +325,66 @@ suite('Durable Functions Monitor', () => {
         await api.treeDataProvider.cleanup();
         await waitFor(() => !isAlive(restarted.pid), 'the backend to stop', 15000);
         assert.deepStrictEqual(api.mcpServers(), []);
+    });
+
+    test('attaches to a Task Hub of a Durable Task Scheduler, with no Storage account', async () => {
+
+        const logFile = path.join(temp, 'fake-func.log');
+        const startsBefore = readFakeFuncLog(logFile).filter(e => e.event === 'start').length;
+
+        await api.treeDataProvider.attachToTaskHub({ storageConnString: 'Endpoint=http://localhost:8080;Authentication=None', hubName: 'orders', storageType: 'default' } as any);
+
+        await waitFor(() => findDfmTabs().some(t => /localhost:8080\/orders|orders/.test(t.label)), 'the monitor to open');
+
+        const started = readFakeFuncLog(logFile).filter(e => e.event === 'start')[startsBefore];
+        assert.ok(started, 'the backend was not started');
+        assert.strictEqual(started.scheduler, 'Endpoint=http://localhost:8080;Authentication=None;TaskHub=orders');
+        assert.strictEqual(started.taskHub, 'orders');
+        assert.strictEqual(started.storage, undefined);
+
+        assert.deepStrictEqual(api.mcpServers().map(s => s.label), ['Durable Functions Monitor: orders']);
+
+        await api.treeDataProvider.cleanup();
+        await waitFor(() => !isAlive(started.pid), 'the backend to stop', 15000);
+    });
+
+    test('stores a scheduler typed into "Attach to Task Hub...", under its host, with the Task Hubs that were attached to', async () => {
+
+        // The test runs inside of the extension's own folder, so this is the 'vscode' the extension asks the user with
+        const window = vscode.window as any;
+        const showInputBox = window.showInputBox;
+        window.showInputBox = async () => 'Endpoint=http://localhost:8080;Authentication=None;TaskHub=billing';
+
+        const stored = async () => {
+            const root = await api.treeDataProvider.getChildren();
+            return api.treeDataProvider.getChildren(root.find(n => n.contextValue === 'connectionStrings'));
+        };
+
+        try {
+
+            await vscode.commands.executeCommand('durableFunctionsMonitorTreeView.attachToAnotherTaskHub');
+            await waitFor(() => api.mcpServers().length === 1, 'the backend to start');
+
+            const [scheduler] = await stored();
+            assert.strictEqual(scheduler.label, 'localhost:8080');
+            assert.strictEqual(scheduler.description, '1 Task Hub');
+
+            const hubs = await api.treeDataProvider.getChildren(scheduler);
+            assert.deepStrictEqual(hubs.map(h => h.label), ['billing']);
+
+            api.treeDataProvider.forgetConnectionString(scheduler as any);
+
+            const deadline = Date.now() + 20000;
+            while ((await stored())[0].label !== 'Attach to Task Hub...') {
+                assert.ok(Date.now() < deadline, 'the scheduler was not forgotten');
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+        } finally {
+
+            window.showInputBox = showInputBox;
+            await api.treeDataProvider.cleanup();
+        }
     });
 
     test('says what is wrong, when the path to func leads nowhere', async () => {

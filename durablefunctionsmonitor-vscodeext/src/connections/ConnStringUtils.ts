@@ -4,7 +4,7 @@
 
 import type { StorageAccount } from '@azure/arm-storage';
 
-// Helpers for Storage and MSSQL connection strings. Has no dependency on VsCode.
+// Helpers for Storage, MSSQL and Durable Task Scheduler connection strings. Has no dependency on VsCode.
 export class ConnStringUtils {
 
     // Extracts AccountName from Storage Connection String
@@ -67,8 +67,41 @@ export class ConnStringUtils {
         return (!!match && match.length > 0) ? match[1] : '';
     }
 
+    // The endpoint of a Durable Task Scheduler connection string ('Endpoint=https://...;Authentication=...'),
+    // or an empty string for any other one. An Event Hubs endpoint is 'sb://', and a Storage one has another name.
+    static GetSchedulerEndpoint(connString: string): string {
+
+        const endpoint = /(?:^|;)\s*Endpoint\s*=\s*(https?:\/\/[^;]+)/i.exec(connString)?.[1];
+        if (!endpoint || !/(?:^|;)\s*Authentication\s*=/i.test(connString)) {
+            return '';
+        }
+
+        return endpoint.trim().replace(/\/+$/, '');
+    }
+
+    // Extracts the Task Hub from a Durable Task Scheduler Connection String, which does not have to name one
+    static GetSchedulerTaskHub(connString: string): string {
+        return /(?:^|;)\s*TaskHub\s*=\s*([^;]+)/i.exec(connString)?.[1].trim() ?? '';
+    }
+
+    // The same Durable Task Scheduler Connection String with another Task Hub, or with none
+    static SetSchedulerTaskHub(connString: string, hubName: string): string {
+
+        const parts = connString.split(';').filter(part => !!part.trim() && !/^\s*TaskHub\s*=/i.test(part));
+        if (hubName) {
+            parts.push(`TaskHub=${hubName}`);
+        }
+
+        return parts.join(';');
+    }
+
     // Extracts human-readable storage name from a bunch of connection strings
     static GetStorageName(connString: string): string {
+
+        const schedulerEndpoint = this.GetSchedulerEndpoint(connString);
+        if (schedulerEndpoint) {
+            return schedulerEndpoint.replace(/^https?:\/\//i, '');
+        }
 
         const serverName = this.GetSqlServerName(connString);
 

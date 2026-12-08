@@ -37,7 +37,7 @@ Instances as a table, a timeline or a histogram with bulk actions over the selec
 workspace (timeline, history, inputs, sequence, function graph, raw), Failures grouped by error
 signature, Entities, Storage, the audit trail, eleven themes in light and dark (the modern Iris by default), and a `Ctrl`/`Cmd` `K`
 command palette. Screens and buttons follow the capabilities the connected backend reports, so a
-Task Hub on MSSQL or Netherite shows what that provider can actually do.
+Task Hub on MSSQL, Netherite or the Durable Task Scheduler shows what that provider can actually do.
 
 The full tour, the keyboard map, the capability matrix and every setting are in
 [docs/ui.md](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md).
@@ -55,7 +55,18 @@ The first time you open a Task Hub, the monitor starts its backend, and for that
 
 In addition to that you can also connect to arbitrary Storage accounts or Microsoft SQL Server/Azure SQL databases. Either click the plug button in the title bar of the view (**Attach to Task Hub...**) or use `Attach to Task Hub...` command. You will be asked for a Connection String (it can be either Azure Storage or Microsoft SQL Server connection string) and a Task Hub name to connect to. The entered Connection Strings are persisted with [VsCode SecretStorage API](https://code.visualstudio.com/api/references/vscode-api#SecretStorage) (On Windows you should be able to see them in Windows Credential Manager). 
 
-The extension does not attach to the **Durable Task Scheduler**. For a scheduler, use the [`CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts`](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.dts/README.md) package or its [container image](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/custom-backends/dotnetIsolated-dts/README.md#container-image).
+### Durable Task Scheduler
+
+**Attach to Task Hub...** takes a scheduler's connection string too:
+
+```
+Endpoint=http://localhost:8080;Authentication=None
+Endpoint=https://<scheduler>.<region>.durabletask.io;Authentication=DefaultAzure
+```
+
+Name the Task Hub in it (`;TaskHub=<name>`), or you are asked. A project whose host.json uses the `azureManaged` storage provider is picked up like any other. A scheduler cannot be asked for its Task Hubs, so the ones you attach to are remembered under it, and no Storage account or emulator is needed.
+
+For a scheduler in Azure the backend signs in the way the connection string says, not with VsCode's own sign-in: `DefaultAzure` picks up an `az login`, and the account needs the `Durable Task Data Contributor` role (`Durable Task Data Reader` is enough with the `readOnly` setting). Storage health, the audit trail, Update input & rewind, Replay and deleting a Task Hub are not available ([details](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.dts/README.md#capabilities)).
 
 ### Listing Orchestrations/Durable Entities
 
@@ -182,6 +193,7 @@ This project is a typical [VsCode extension](https://code.visualstudio.com/api/g
    * `dotnet publish durablefunctionsmonitor.dotnetisolated -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/backend`
    * `dotnet publish custom-backends/dotnetIsolated-mssql -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-mssql`
    * `dotnet publish custom-backends/dotnetIsolated-netherite -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-netherite`
+   * `dotnet publish custom-backends/dotnetIsolated-dts -c Release -f net10.0 --output durablefunctionsmonitor-vscodeext/custom-backends/dotnetIsolated-dts`
 
    The UI the backends serve is in their **DfmStatics** folder, which `npm run build-and-copy` in **durablefunctionsmonitor.svelte** refreshes.
 3. Press F5. This starts a sandbox VsCode instance with the extension running in it from sources, and rebuilds it whenever you save.
