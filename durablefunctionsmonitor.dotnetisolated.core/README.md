@@ -127,8 +127,10 @@ POST https://<your-app>/durable-functions-monitor/a/p/i/--<hubName>/mcp
 The tools are the API's routes, run in-process: what a tool answers is what the UI would have been answered, with the same filters, the same provider extension points and the same errors (a failed call is a tool result with `isError: true` and the API's status and message).
 
 * Always: `get_task_hub_info`, `list_task_hubs`, `list_orchestrations`, `get_orchestration`, `get_orchestration_history`, `get_orchestration_children`, `get_orchestration_timeline`, `get_orchestration_input_events`, `suggest_instance_ids`, `list_entities`, `get_stats`, `get_failures`, `get_storage_health`, `get_audit_log` - each one only when `/about` says the storage provider can do it.
-* With `DFM_MCP_WRITE_TOOLS_ENABLED=true` (`settings.McpWriteToolsEnabled`), and not in read-only mode: `start_orchestration`, `terminate_orchestration`, `suspend_orchestration`, `resume_orchestration`, `rewind_orchestration`, `restart_orchestration`, `purge_orchestration`, `raise_event`, `set_custom_status`, `batch_operation`, `purge_history`, `clean_entity_storage`, `update_input_and_rewind`.
-* With `DFM_DANGEROUS_OPERATIONS_ENABLED=true` as well: `restart_in_place`, `replay_from_event`.
+* With `DFM_MCP_WRITE_TOOLS_ENABLED=true` (`settings.McpWriteToolsEnabled`), and not in read-only mode: `start_orchestration`, `terminate_orchestration`, `suspend_orchestration`, `resume_orchestration`, `rewind_orchestration`, `restart_orchestration`, `purge_orchestration`, `raise_event`, `set_custom_status`, `batch_operation`, `purge_history`, `update_input_and_rewind` (where the provider can edit a history: Azure Storage).
+* With `DFM_DANGEROUS_OPERATIONS_ENABLED=true` as well: `restart_in_place`, and `replay_from_event` (Azure Storage).
+
+Which tools a provider serves follows the [capability matrix](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/docs/ui.md#what-the-backend-decides). On the [Durable Task Scheduler](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.dts/README.md), for one, there is no `get_storage_health`, `get_audit_log`, `update_input_and_rewind` or `replay_from_event`, and writes are not audited.
 
 Deleting a Task Hub is never a tool. A caller gets in the way a person does: a read-only role reads, every write is authorized again for what it is and goes into the audit log (`DFM_AUDIT_ENABLED`) under the route the UI would have used. An agent sends a Microsoft Entra ID access token as `Authorization: Bearer <token>`, issued by `WEBSITE_AUTH_OPENID_ISSUER` for the `WEBSITE_AUTH_CLIENT_ID` audience (the app registration of your Easy Auth); a call with a bearer token needs no XSRF token, and a call from a browser page of another origin is refused (`403`). For example, in VS Code's `.vscode/mcp.json`:
 
@@ -145,11 +147,11 @@ Deleting a Task Hub is never a tool. A caller gets in the way a person does: a r
 }
 ```
 
-The VS Code extension needs none of this: it gives VS Code an MCP server for every Task Hub it is attached to by itself.
+The VS Code extension needs none of this: it gives VS Code an MCP server for every Task Hub it is attached to by itself. What those agents may do is set by the extension's [feature settings](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor-vscodeext/README.md#feature-settings), not by environment variables.
 
 ## Editing an instance's inputs
 
-Besides what the UI offers, the backend can edit the inputs an orchestration instance received and re-run it from there. These endpoints live under `/a/p/i/{connName}-{hubName}/orchestrations('{instanceId}')/`, take and return JSON, and are not exposed by the UI yet.
+Besides what the UI offers, the backend can edit the inputs an orchestration instance received and re-run it from there. These endpoints live under `/a/p/i/{connName}-{hubName}/orchestrations('{instanceId}')/`, and take and return JSON. The UI's **Inputs** tab and the MCP tools use them.
 
 * `GET input-events` lists the instance's input-bearing events (`ExecutionStarted` and every `EventRaised`) with their payloads, and says for each one which of the operations below applies, and why not otherwise. Send the returned `sequenceNumber` back to address an event.
 * `POST input-events/update-input-and-rewind` with `{ "sequenceNumber": 27, "input": { ... }, "reason": "optional" }` replaces the input of the last input-bearing event of a **failed** instance and rewinds it. Only the failed steps run again, now seeing the edited input.
@@ -163,5 +165,5 @@ Editing history is implemented for the default Azure Storage provider. Other pro
 ## Limitations
 
 * Multiple Storage connection strings are not supported, only the default one (`AzureWebJobsStorage`).
-* For non-default durability providers you'll need to provide custom routines for retrieving instance history etc. This should be done via **extensionPoints** parameter of **.UseDurableFunctionsMonitor()** configuration method. Code for MSSQL storage provider can be directly copied [from here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.mssql/ExtensionMethods.cs), and for Netherite [from here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.netherite/ExtensionMethods.cs).
+* For non-default durability providers you'll need to provide custom routines for retrieving instance history etc. This should be done via **extensionPoints** parameter of **.UseDurableFunctionsMonitor()** configuration method. Code for MSSQL storage provider can be directly copied [from here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.mssql/ExtensionMethods.cs), and for Netherite [from here](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.netherite/ExtensionMethods.cs). There are ready packages for MSSQL, Netherite and the Durable Task Scheduler: see [Storage providers](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/README.md#storage-providers).
 

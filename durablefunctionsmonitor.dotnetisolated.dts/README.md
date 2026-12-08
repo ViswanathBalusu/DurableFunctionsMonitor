@@ -20,6 +20,10 @@ The Durable Task Scheduler keeps its state in a managed service that is reached 
 * Storage health and the audit trail are unsupported: a scheduler has no queues, leases or tables to inspect, and DfMon keeps its audit log in an Azure Table, which this provider has no storage account for. (`/spans` still answers `200`, with no execution id or history size.)
 * Task hubs: a connection goes to one task hub, the one named by `TaskHub=` in the connection string, else by `TASKHUB_NAME`, else `default`. `DFM_HUB_NAME` and host.json's `hubName` take precedence, as for every provider.
 
+## Agents (MCP)
+
+The task hub is also an MCP server for agents, at `.../durable-functions-monitor/a/p/i/--<hubName>/mcp`. Agents only read unless `DFM_MCP_WRITE_TOOLS_ENABLED=true` (and `DFM_DANGEROUS_OPERATIONS_ENABLED=true` for restart in place). There is no `get_storage_health`, `get_audit_log`, `update_input_and_rewind` or `replay_from_event` here, and what an agent changes is not recorded in an audit log. How to connect: [MCP server for agents](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents).
+
 ## How to use
 
 * Install from NuGet:

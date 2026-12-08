@@ -4,6 +4,10 @@
 
 Custom Durable Functions Monitor .NET Isolated backend project to be used with the [Durable Task Scheduler](https://learn.microsoft.com/azure/azure-functions/durable/durable-task-scheduler/durable-task-scheduler), Azure's managed backend for Durable Functions.
 
+## Container image
+
+Every release publishes this project as `ghcr.io/viswanathbalusu/durablefunctionsmonitor.dts` (tags: the version, and `latest`). Give the container the settings below as environment variables. `DFM_NONCE` turns authentication off, so set it only for a local run or behind your own authentication.
+
 ## How to run locally
 
 * Clone this repo.

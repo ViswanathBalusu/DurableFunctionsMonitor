@@ -16,12 +16,21 @@ A monitoring/debugging UI tool for Azure Durable Functions
 [![NuGet package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=NuGet)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)
 [![NuGet MSSQL package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql?label=NuGet%20MSSQL)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.MsSql)
 [![NuGet Netherite package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Netherite?label=NuGet%20Netherite)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Netherite)
+[![NuGet Durable Task Scheduler package](https://badgen.net/nuget/v/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts?label=NuGet%20DTS)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts)
 [![NuGet downloads](https://badgen.net/nuget/dt/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated?label=NuGet%20downloads)](https://www.nuget.org/packages/CkvBalusu.DurableFunctionsMonitor.DotNetIsolated)
 
 [![Visual Studio Marketplace version](https://badgen.net/vs-marketplace/v/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VS%20Code%20extension)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
 [![Visual Studio Marketplace installs](https://badgen.net/vs-marketplace/i/ChandraBalusu.durablefunctionsmonitor-reimagined?label=VS%20Code%20installs)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
 [![Required VS Code version](https://badgen.net/badge/VS%20Code/%3E%3D1.101/blue)](https://marketplace.visualstudio.com/items?itemName=ChandraBalusu.durablefunctionsmonitor-reimagined)
 [![Container images](https://badgen.net/badge/container%20images/ghcr.io/blue)](https://github.com/ViswanathBalusu?tab=packages&repo_name=DurableFunctionsMonitor)
+
+## New in 8.0
+
+* **A backend for the Durable Task Scheduler** (8.0.1). A new package, [`CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts), and a container image for it. What a scheduler cannot do, the UI hides or disables: see [Storage providers](#storage-providers).
+* **The MCP server for agents runs on the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)** (8.0.0). The tools are the same. This is a breaking change for injected apps: build the host with `ConfigureFunctionsWebApplication`.
+* **The VS Code extension has a setting for every feature of its backend** (8.0.1), so an agent can be allowed to change a Task Hub, replay and restart in place included, without environment variables. A changed setting applies at once. See [Feature settings](durablefunctionsmonitor-vscodeext/README.md#feature-settings).
+
+Every version is described in the [change log](durablefunctionsmonitor-vscodeext/CHANGELOG.md).
 
 ## What it does
 
@@ -114,8 +123,16 @@ which instance, how it went.
 
 Every task hub is also an MCP server (`.../a/p/i/--{hub}/mcp`), so GitHub Copilot, Claude or any other agent
 can list instances, read histories and timelines and group failures through the same API the page uses -
-reading by default, changing things only when an operator turns that on, and audited like a person. The VS Code
-extension hands its attached task hubs to Copilot by itself. See
+reading by default, changing things only when an operator turns that on, and audited like a person (where the
+storage provider has an audit trail). The tools offered are those the provider can serve.
+
+| Agents may | Backend (app setting) | VS Code extension (`durableFunctionsMonitor.`) |
+|---|---|---|
+| read | on by default; `DFM_MCP_ENABLED=false` turns MCP off | `mcp.enabled` |
+| start, terminate, rewind, purge, update input and rewind, ... | `DFM_MCP_WRITE_TOOLS_ENABLED=true` | `mcp.writeTools` |
+| also replay and restart in place | plus `DFM_DANGEROUS_OPERATIONS_ENABLED=true` | plus `dangerousOperations` |
+
+The VS Code extension hands its attached task hubs to Copilot by itself. See
 [MCP server for agents](durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents).
 
 ### Eleven themes, and one keyboard
@@ -149,6 +166,17 @@ You can run this tool:
 "Injected" DfMon can only be injected into a .NET Isolated Function project. All other DfMon incarnations work with any platforms/programming languages supported by Durable Task Framework.
 
 Every screen, setting and environment variable of this version is described in [docs/ui.md](docs/ui.md). The original project's [wiki](https://github.com/microsoft/DurableFunctionsMonitor/wiki) still explains some setups in more depth (authentication, function maps, custom tabs); it belongs to Microsoft's project and describes its versions, not this fork.
+
+## Storage providers
+
+| Provider | NuGet package (`CkvBalusu.`) | Container image (`ghcr.io/viswanathbalusu/`) | VS Code extension attaches |
+|---|---|---|---|
+| Azure Storage | [`DurableFunctionsMonitor.DotNetIsolated`](durablefunctionsmonitor.dotnetisolated.core) | `durablefunctionsmonitor` | yes |
+| MSSQL | [`DurableFunctionsMonitor.DotNetIsolated.MsSql`](durablefunctionsmonitor.dotnetisolated.mssql) | `durablefunctionsmonitor.mssql` | yes |
+| Netherite | [`DurableFunctionsMonitor.DotNetIsolated.Netherite`](durablefunctionsmonitor.dotnetisolated.netherite) | `durablefunctionsmonitor.netherite` | yes |
+| Durable Task Scheduler | [`DurableFunctionsMonitor.DotNetIsolated.Dts`](durablefunctionsmonitor.dotnetisolated.dts) | `durablefunctionsmonitor.dts` | no |
+
+Providers differ in what they can do. The [capability matrix](docs/ui.md#what-the-backend-decides) says which screens and operations each one has.
 
 ## Contents of this repo
 

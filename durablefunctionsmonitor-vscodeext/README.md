@@ -6,6 +6,13 @@ List/monitor/debug your Azure Durable Functions inside VsCode.
 
 ![Overview](https://raw.githubusercontent.com/ViswanathBalusu/DurableFunctionsMonitor/main/readme/screenshots/dfm-overview.png)
 
+## What's new in 8.0.1
+
+* **A setting for every feature of the backend.** Read-only mode, dangerous operations (Replay and Restart in place), the audit trail, the scan and cache limits and the custom templates folder, next to the MCP ones: see [Feature settings](#feature-settings).
+* **Settings apply at once.** The running backends and their MCP servers are restarted and open monitor tabs are loaded again; there is no need to detach and attach the Task Hub.
+* **Agents can be allowed to fix things.** Turn on `mcp.writeTools`, and `dangerousOperations` for Replay and Restart in place: see [Agents](#agents).
+* **The environment no longer decides** dangerous operations and audit: `DFM_DANGEROUS_OPERATIONS_ENABLED` and `DFM_AUDIT_ENABLED` of the environment VS Code was started in are replaced by the settings.
+
 ## Features
 
 * Get a bird's eye view of any Azure Functions project in form of a graph - **Command Palette -> Visualize Functions as a Graph...**. 
@@ -47,6 +54,8 @@ The first time you open a Task Hub, the monitor starts its backend, and for that
 * Local Storage Emulator, if it is running. On Windows, Hyper-V and WSL may reserve the default Azurite ports (10000-10002) for themselves, and then Azurite fails with `EACCES`. Start it on other ports, and tell the extension which: **Durable Functions Monitor: Configure Storage Emulator...** (also in the `...` menu of the view, and under the emulator when it lists nothing) asks for the first port and writes the `durableFunctionsMonitor.storageEmulatorConnectionString` setting for you.
 
 In addition to that you can also connect to arbitrary Storage accounts or Microsoft SQL Server/Azure SQL databases. Either click the plug button in the title bar of the view (**Attach to Task Hub...**) or use `Attach to Task Hub...` command. You will be asked for a Connection String (it can be either Azure Storage or Microsoft SQL Server connection string) and a Task Hub name to connect to. The entered Connection Strings are persisted with [VsCode SecretStorage API](https://code.visualstudio.com/api/references/vscode-api#SecretStorage) (On Windows you should be able to see them in Windows Credential Manager). 
+
+The extension does not attach to the **Durable Task Scheduler**. For a scheduler, use the [`CkvBalusu.DurableFunctionsMonitor.DotNetIsolated.Dts`](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/durablefunctionsmonitor.dotnetisolated.dts/README.md) package or its [container image](https://github.com/ViswanathBalusu/DurableFunctionsMonitor/blob/main/custom-backends/dotnetIsolated-dts/README.md#container-image).
 
 ### Listing Orchestrations/Durable Entities
 

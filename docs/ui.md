@@ -286,27 +286,29 @@ Every screen is operable without a mouse, and CI runs axe over the app in light 
 The UI never branches on which storage provider is behind it. It asks `/about` once and turns screens
 and buttons on from the capabilities it answers with:
 
-| Capability | What it turns on | Azure Storage | MSSQL | Netherite |
-|---|---|---|---|---|
-| `stats` | the Overview's tiles, throughput and top orchestrators; the Functions screen and its table; the Instances histogram; the entity counts; the traffic on the instance Graph | yes | yes | no |
-| `failures` | the Failures screen and its nav badge | yes | no | no |
-| `children` | the children of an instance, in the Summary | yes | yes | no |
-| `storageHealth` | the Storage screen and the Overview's backlog panel | yes | no | no |
-| `audit` | the Activity screen and the Overview's activity panel | with `DFM_AUDIT_ENABLED` | no | with `DFM_AUDIT_ENABLED` |
-| `spans` | the Timeline tab, the peek panel's mini timeline, "where the time went" | yes | yes | yes |
-| `batch` | one `/orchestrations/batch` call per 200 selected instead of a client-side fan-out | yes | yes | yes |
-| `entities` | the parsed state on the Entities screen (the screen itself is always there) | yes | yes | yes |
-| `purgeHistory` | the Purge instance history operation | yes | yes | yes |
-| `conditionalGet` | `If-None-Match` on the details and spans of an instance | yes | yes | yes |
-| `purgeEntities` | the "entities" option of the Purge history dialog | no | no | no |
-| `cleanEntityStorage` | Clean entity storage, in Settings and on the Entities screen | no | no | no |
-| `deleteTaskHub` | Delete task hub, in Settings | no | no | no |
-| `updateInput`, `truncateHistory` | what the backend will allow on the Inputs tab (the UI reads the per-event answer, not the flag) | yes | no | no |
-| `episodeMarkers` | whether `/spans` can report the orchestrator's own time, and so whether that lane appears | yes | yes | no |
+| Capability | What it turns on | Azure Storage | MSSQL | Netherite | Durable Task Scheduler |
+|---|---|---|---|---|---|
+| `stats` | the Overview's tiles, throughput and top orchestrators; the Functions screen and its table; the Instances histogram; the entity counts; the traffic on the instance Graph | yes | yes | no | yes |
+| `failures` | the Failures screen and its nav badge | yes | no | no | yes |
+| `children` | the children of an instance, in the Summary | yes | yes | no | yes |
+| `storageHealth` | the Storage screen and the Overview's backlog panel | yes | no | no | no |
+| `audit` | the Activity screen and the Overview's activity panel | with `DFM_AUDIT_ENABLED` | no | with `DFM_AUDIT_ENABLED` | no |
+| `spans` | the Timeline tab, the peek panel's mini timeline, "where the time went" | yes | yes | yes | yes |
+| `batch` | one `/orchestrations/batch` call per 200 selected instead of a client-side fan-out | yes | yes | yes | yes |
+| `entities` | the parsed state on the Entities screen (the screen itself is always there) | yes | yes | yes | yes |
+| `purgeHistory` | the Purge instance history operation | yes | yes | yes | yes |
+| `conditionalGet` | `If-None-Match` on the details and spans of an instance | yes | yes | yes | yes |
+| `purgeEntities` | the "entities" option of the Purge history dialog | no | no | no | no |
+| `cleanEntityStorage` | Clean entity storage, in Settings and on the Entities screen | no | no | no | no |
+| `deleteTaskHub` | Delete task hub, in Settings | no | no | no | no |
+| `updateInput`, `truncateHistory` | what the backend will allow on the Inputs tab (the UI reads the per-event answer, not the flag) | yes | no | no | no |
+| `episodeMarkers` | whether `/spans` can report the orchestrator's own time, and so whether that lane appears | yes | yes | no | yes |
 
 What a provider answers is `DfmExtensionPoints` plus the settings: this table is
 `Common/Capabilities.cs` read against each provider's `ExtensionMethods.cs`. `/about` reports the
 dangerous-operations switch separately, as `dangerousOperations`.
+
+The Durable Task Scheduler keeps its state in a managed service, so its backend reads everything through the `DurableTaskClient` ([details](../durablefunctionsmonitor.dotnetisolated.dts/README.md#capabilities)). Restart in place works there; Update input & rewind and Replay do not.
 
 A capability the backend does not have takes the **screen** out of the navigation. A **button** stays
 where it is and is disabled, with the reason on it — `Not supported by this backend`, `Read-only
@@ -327,6 +329,8 @@ Backend (app settings of the Function App, or `local.settings.json`):
 | `DFM_NONCE` | `i_sure_know_what_i_am_doing` disables DfMon's own authentication: nobody is rejected, so it belongs behind Easy Auth or on a local machine. Behind Easy Auth the signed-in user is still named in the account menu and the audit log |
 | `DFM_DANGEROUS_OPERATIONS_ENABLED` | `true` allows replay and restart-in-place (update-input-and-rewind is an ordinary write and needs no switch) |
 | `DFM_AUDIT_ENABLED` | `true` records every write and dangerous call into the `{hub}DfmAudit` table, which the Activity screen reads |
+| `DFM_MCP_ENABLED` | `false` turns off the [MCP server for agents](../durablefunctionsmonitor.dotnetisolated.core/README.md#mcp-server-for-agents); on otherwise |
+| `DFM_MCP_WRITE_TOOLS_ENABLED` | `true` also gives agents the tools that change a task hub; they can only read otherwise |
 | `DFM_STATS_CAP` | how many rows `/stats` and `/failures` scan before answering `partial` (default 50000) |
 | `DFM_AGGREGATION_CACHE_SECONDS` | how long `/stats`, `/failures` and `/storage` keep an answer (default 30, clamped to 0…3600, `0` disables it) |
 | `DFM_TABLE_SCAN_PARALLELISM` | how many PartitionKey ranges of the Instances or History table the list of the Instances screen, `/stats`, `/failures` and the row counts of `/storage` read at once, when the table is too large for one request (default 4, at most 16). More reads a large hub faster and sends that many requests to the storage account at a time; `1` reads it one request after another, as before |
@@ -338,7 +342,9 @@ Backend (app settings of the Function App, or `local.settings.json`):
 | `DFM_USERNAME_CLAIM_NAME`, `DFM_ROLES_CLAIM_NAME` | where to find the name and the roles in the token (`preferred_username`, `roles`) |
 | `DFM_CLIENT_CONFIG` | a JSON object the host injects into `index.html`, which sets the UI's defaults |
 
-A boolean setting is `true` (any casing, trimmed) and nothing else: `1` and `yes` are off.
+A boolean setting is `true` (any casing, trimmed) and nothing else: `1` and `yes` are off, except for `DFM_MCP_ENABLED`, which is on unless it is `false`.
+
+The VS Code extension sets the feature variables of the backend it starts from [its own settings](../durablefunctionsmonitor-vscodeext/README.md#feature-settings), and restarts it when one changes.
 
 `DFM_CLIENT_CONFIG` carries the defaults a deployment wants:
 
