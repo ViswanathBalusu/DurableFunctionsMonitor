@@ -120,7 +120,7 @@ jobs:
     - name: start Azurite
       run: |
         mkdir -p "$RUNNER_TEMP/azurite"
-        nohup npx --yes azurite@3.37.0 --silent --skipApiVersionCheck --location "$RUNNER_TEMP/azurite" > "$RUNNER_TEMP/azurite.log" 2>&1 &
+        nohup npx --yes azurite@3.38.0 --silent --skipApiVersionCheck --location "$RUNNER_TEMP/azurite" > "$RUNNER_TEMP/azurite.log" 2>&1 &
 
     # Testing .NET
 
@@ -155,7 +155,7 @@ jobs:
     # Publishing the images
 
     - name: login to GitHub Container Registry
-      uses: docker/login-action@v3
+      uses: docker/login-action@v4
       with:
         registry: ghcr.io
         username: ${{ github.actor }}
@@ -184,7 +184,7 @@ jobs:
     # reference durablefunctionsmonitor.dotnetisolated.core by project reference
 
     - name: build and push durablefunctionsmonitor.dotnetisolated
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./durablefunctionsmonitor.dotnetisolated/Dockerfile
@@ -192,7 +192,7 @@ jobs:
         tags: ${{ steps.tags.outputs.durablefunctionsmonitor }}
 
     - name: build and push custom-backends/dotnetIsolated-mssql
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./custom-backends/dotnetIsolated-mssql/Dockerfile
@@ -200,7 +200,7 @@ jobs:
         tags: ${{ steps.tags.outputs.durablefunctionsmonitor_mssql }}
 
     - name: build and push custom-backends/dotnetIsolated-netherite
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./custom-backends/dotnetIsolated-netherite/Dockerfile
@@ -208,7 +208,7 @@ jobs:
         tags: ${{ steps.tags.outputs.durablefunctionsmonitor_netherite }}
 
     - name: build and push custom-backends/dotnetIsolated-dts
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./custom-backends/dotnetIsolated-dts/Dockerfile

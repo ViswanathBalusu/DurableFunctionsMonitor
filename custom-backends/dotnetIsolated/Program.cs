@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting;
 using DurableFunctionsMonitor.DotNetIsolated;
 
 var host = new HostBuilder()
-    .ConfigureFunctionsWorkerDefaults((hostBuilderContext, workerAppBuilder) =>
+    .ConfigureFunctionsWebApplication((hostBuilderContext, workerAppBuilder) =>
     {
         workerAppBuilder.UseDurableFunctionsMonitor();
     })

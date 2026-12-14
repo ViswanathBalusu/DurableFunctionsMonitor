@@ -162,7 +162,7 @@ describe('FailureActionDialog', () => {
 
     expect(requests).toEqual([{ action: 'purge', instanceIds: GROUP, payload: {} }]);
     expect(app.toast.current?.message).toBe('Purge all 6 · 6 ok, 0 failed');
-    expect(document.querySelector('.dialog')).toBeNull();
+    await waitFor(() => expect(document.querySelector('.dialog')).toBeNull());
   });
 
   it('falls back to one request per instance on a backend without /batch', async () => {

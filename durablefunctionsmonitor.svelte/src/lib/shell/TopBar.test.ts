@@ -68,7 +68,7 @@ describe('TopBar', () => {
     expect(container.querySelector('.topbar .logo')).toHaveClass('show-m');
     expect(screen.queryByText('Durable Functions Monitor')).toBeNull();
     expect(await screen.findByRole('button', { name: /DurableFunctionsHub/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Auto-refresh/ })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /^Auto-refresh/ })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Show time as' })).toBeInTheDocument();
   });
 

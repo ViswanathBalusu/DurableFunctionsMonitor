@@ -194,6 +194,9 @@ describe('InstanceHeader', () => {
     panel.scrollIntoView = scrollIntoView;
     document.body.appendChild(panel);
 
+    // A wide screen, said rather than assumed: jsdom's own window is 1024 px, narrow enough for the Summary tab
+    vi.stubGlobal('matchMedia', () => ({ matches: false }) as MediaQueryList);
+
     const { instance } = mount({ props: { childCount: 1 } });
 
     await vi.advanceTimersByTimeAsync(0);
@@ -204,6 +207,7 @@ describe('InstanceHeader', () => {
     expect(instance.tab).toBe('history');
 
     panel.remove();
+    vi.unstubAllGlobals();
   });
 
   it('opens the Summary tab first on a screen too narrow to have a Summary column', async () => {

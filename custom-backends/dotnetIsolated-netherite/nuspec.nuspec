@@ -34,7 +34,7 @@
             <group targetFramework="net10.0">
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.Netherite" version="3.1.2" />
                 <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
-                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.23.0" />
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" version="2.1.1" />
                 <dependency id="ModelContextProtocol.AspNetCore" version="2.4.1" />
@@ -42,14 +42,15 @@
                 <dependency id="Azure.Storage.Blobs" version="12.30.2" />
                 <dependency id="Azure.Storage.Queues" version="12.28.2" />
                 <dependency id="Azure.Identity" version="1.21.0" />
-                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
-                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.25.0" />
+                <dependency id="Microsoft.Bcl.Cryptography" version="10.0.16" />
+                <dependency id="Fluid.Core" version="3.0.1" />
                 <dependency id="Newtonsoft.Json" version="13.0.4" />
             </group>
             <group targetFramework="net11.0">
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask.Netherite" version="3.1.2" />
                 <dependency id="Microsoft.Azure.Functions.Worker" version="2.52.0" />
-                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.22.0" />
+                <dependency id="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" version="1.23.0" />
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http" version="3.3.0" />
                 <dependency id="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" version="2.1.1" />
                 <dependency id="ModelContextProtocol.AspNetCore" version="2.4.1" />
@@ -57,8 +58,9 @@
                 <dependency id="Azure.Storage.Blobs" version="12.30.2" />
                 <dependency id="Azure.Storage.Queues" version="12.28.2" />
                 <dependency id="Azure.Identity" version="1.21.0" />
-                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.23.0" />
-                <dependency id="Fluid.Core" version="3.0.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.25.0" />
+                <dependency id="Microsoft.Bcl.Cryptography" version="10.0.16" />
+                <dependency id="Fluid.Core" version="3.0.1" />
                 <dependency id="Newtonsoft.Json" version="13.0.4" />
             </group>
         </dependencies>

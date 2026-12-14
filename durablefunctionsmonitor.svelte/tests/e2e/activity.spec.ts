@@ -125,7 +125,7 @@ test('records the three calls it makes, newest first', async ({ page }) => {
 test('narrows the trail to one operation', async ({ page }) => {
   await gotoHub(page, 'activity');
 
-  await page.getByRole('button', { name: 'Operation' }).click();
+  await page.getByRole('combobox', { name: 'Operation' }).click();
   await page.getByRole('option', { name: 'Replay' }).click();
 
   await expect(page).toHaveURL(/operation=Replay/);
@@ -140,7 +140,7 @@ test('narrows the trail to one operation', async ({ page }) => {
   }
 
   // ...and an operation that nothing in this hub has ever run has nothing to show
-  await page.getByRole('button', { name: 'Operation' }).click();
+  await page.getByRole('combobox', { name: 'Operation' }).click();
   await page.getByRole('option', { name: 'Delete task hub' }).click();
 
   await expect(page.getByRole('heading', { name: 'No activity recorded' })).toBeVisible();

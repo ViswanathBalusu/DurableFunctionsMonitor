@@ -197,11 +197,11 @@ test('reloads what is on screen when the range changes', async ({ page }) => {
   await page.goto(`${hubPath()}?range=7d`);
 
   await expect(page.locator('.topbar')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Time range' })).toHaveText('Last 7 days');
+  await expect(page.getByRole('combobox', { name: 'Time range' })).toHaveText('Last 7 days');
 
   const sevenDays = await tileCount(page, 'Completed');
 
-  await page.getByRole('button', { name: 'Time range' }).click();
+  await page.getByRole('combobox', { name: 'Time range' }).click();
   await page.getByRole('option', { name: 'Last 15 minutes' }).click();
 
   await expect(page).toHaveURL(/range=15m/);

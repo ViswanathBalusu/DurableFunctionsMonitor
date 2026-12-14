@@ -10,7 +10,7 @@ import { gotoHub } from './fixtures';
 
 /** The control itself - a filter chip on Instances, an input-shaped select everywhere else. */
 function rangeSelect(page: Page) {
-  return page.getByRole('button', { name: 'Time range' });
+  return page.getByRole('combobox', { name: 'Time range' });
 }
 
 async function openPicker(page: Page): Promise<void> {

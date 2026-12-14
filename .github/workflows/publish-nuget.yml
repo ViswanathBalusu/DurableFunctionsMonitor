@@ -95,7 +95,7 @@ jobs:
       id-token: write     # required for the OIDC token that NuGet/login exchanges
       contents: read
     steps:
-    - uses: actions/download-artifact@v4
+    - uses: actions/download-artifact@v8
       with:
         name: packages
         path: packages

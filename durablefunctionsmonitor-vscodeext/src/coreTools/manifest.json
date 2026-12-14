@@ -1,42 +1,42 @@
 {
-    "version": "4.16.0",
+    "version": "4.17.0",
     "minimumVersion": "4.1.2",
-    "releaseUrl": "https://github.com/Azure/azure-functions-core-tools/releases/download/4.16.0",
+    "releaseUrl": "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0",
     "assets": {
         "win-x64": {
-            "file": "Azure.Functions.Cli.min.win-x64.4.16.0.zip",
-            "size": 74778835,
-            "sha256": "483ff0dfcf0c0c92c4ae1f0ee619ee11673f15c2f7a2c38d65deb3ddda4725e1"
+            "file": "Azure.Functions.Cli.min.win-x64.4.17.0.zip",
+            "size": 74885659,
+            "sha256": "aae4b881c73ed761171087bbef7c728f978c5bb47d5d528253e513f785de91b7"
         },
         "win-arm64": {
-            "file": "Azure.Functions.Cli.min.win-arm64.4.16.0.zip",
-            "size": 72097879,
-            "sha256": "783cfb4e259c44ea436d928b2ff59b34a9023f245ab241ae8d594e9b6d61f0b2"
+            "file": "Azure.Functions.Cli.min.win-arm64.4.17.0.zip",
+            "size": 72202040,
+            "sha256": "11937c18bdba7e736ee6a98106d55a05e76d563fdfedce066a4e6c54000e3297"
         },
         "win-x86": {
-            "file": "Azure.Functions.Cli.min.win-x86.4.16.0.zip",
-            "size": 71253706,
-            "sha256": "6da2be2cccfd8bc428d84d7fcd87b669a5631252db33c5031b0cbb365a0fc3c9"
+            "file": "Azure.Functions.Cli.min.win-x86.4.17.0.zip",
+            "size": 71362634,
+            "sha256": "aaeee34d0855dc7913bf96c03c0bc4b4c87a91edd52e2578de838a14ab4347b3"
         },
         "linux-x64": {
-            "file": "Azure.Functions.Cli.linux-x64.4.16.0.zip",
-            "size": 596110652,
-            "sha256": "c68c7780d94c7583157f7a7d1a05e0ec3e34057c3d55e4c7be71fc4aa0c23667"
+            "file": "Azure.Functions.Cli.linux-x64.4.17.0.zip",
+            "size": 597699763,
+            "sha256": "39a83314502804bcfb70b5a9f280ae9a1afe7fe6a6c33386a05087a2c424ecd3"
         },
         "linux-arm64": {
-            "file": "Azure.Functions.Cli.linux-arm64.4.16.0.zip",
-            "size": 254545250,
-            "sha256": "1c0ee40f6808a25556aa98bf4f1d65e8df1989d4bc8ab47a63d6e440bdabfb4e"
+            "file": "Azure.Functions.Cli.linux-arm64.4.17.0.zip",
+            "size": 256031975,
+            "sha256": "5cac628fc65beabf8bce9119183bccb0aa5808294f596a9b7cbc839e2e68bfe6"
         },
         "osx-x64": {
-            "file": "Azure.Functions.Cli.osx-x64.4.16.0.zip",
-            "size": 648084887,
-            "sha256": "b56cb2321b95c52999bb4f84004c0f796c3dd666e32fa38b37d78fa190fba692"
+            "file": "Azure.Functions.Cli.osx-x64.4.17.0.zip",
+            "size": 649647675,
+            "sha256": "bb84cb1eb949b521c27ec7df074875ec662084ef2de4db4516dea21dfc38ec4a"
         },
         "osx-arm64": {
-            "file": "Azure.Functions.Cli.osx-arm64.4.16.0.zip",
-            "size": 620065733,
-            "sha256": "5698d54038fd0507a614af53e8bd3f91c89f96e60ae081c113373b3d2af375f3"
+            "file": "Azure.Functions.Cli.osx-arm64.4.17.0.zip",
+            "size": 621571119,
+            "sha256": "b5b4aa59baeddeb8b624fe604c0044134da88fcbeea6f13b1ae9109c879b1920"
         }
     }
 }

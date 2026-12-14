@@ -136,7 +136,7 @@ test('says when a window holds no entity at all', async ({ page }) => {
 
   await expect(rows(page).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Updated in' }).click();
+  await page.getByRole('combobox', { name: 'Updated in' }).click();
   await page.getByRole('option', { name: 'Updated in the last 24 hours' }).click();
 
   await expect(page).toHaveURL(/updated=24h/);

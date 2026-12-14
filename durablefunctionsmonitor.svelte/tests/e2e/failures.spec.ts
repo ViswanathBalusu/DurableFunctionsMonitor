@@ -214,7 +214,7 @@ test('shows only what really failed in the range it is given', async ({ page }) 
 
   await expect(group(page, TIMEOUT)).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Time range' }).click();
+  await page.getByRole('combobox', { name: 'Time range' }).click();
   await page.getByRole('option', { name: 'Last 15 minutes' }).click();
 
   // Both timeouts are hours old, so that whole group leaves the screen
