@@ -3,6 +3,10 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Version 8.1.1
+
+- **Dependencies are brought up to date**, in the backends, the UI and the extension. The backends and packages now ask for a `Microsoft.Bcl.Cryptography` without the known denial of service (GHSA-jhxf-6qff-p2jg). The Azure Functions Core Tools the extension downloads, when none is installed, are now 4.17.0.
+
 # Version 8.1.0
 
 - **The extension attaches to the Durable Task Scheduler.** Give **Attach to Task Hub...** the scheduler's connection string (`Endpoint=...;Authentication=...`), or open a project whose host.json uses the `azureManaged` provider. The Task Hubs you attach to are remembered under the scheduler, since a scheduler cannot be asked for them, and each is an MCP server for agents like any other. No Storage account is needed. What the scheduler cannot do (Storage health, the audit trail, Update input & rewind, Replay, deleting a Task Hub) is hidden, disabled or refused.
