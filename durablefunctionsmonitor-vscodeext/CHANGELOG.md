@@ -3,6 +3,10 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Version 8.1.2
+
+- **Dependencies are brought up to date** again, in the backends, the UI and the extension, among them the MCP C# SDK (2.5.0) and the Durable Task extension of the Functions worker (1.24.0).
+
 # Version 8.1.1
 
 - **Dependencies are brought up to date**, in the backends, the UI and the extension. The backends and packages now ask for a `Microsoft.Bcl.Cryptography` without the known denial of service (GHSA-jhxf-6qff-p2jg). The Azure Functions Core Tools the extension downloads, when none is installed, are now 4.17.0.
