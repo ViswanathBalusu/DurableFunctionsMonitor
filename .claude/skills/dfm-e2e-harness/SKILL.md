@@ -7,7 +7,7 @@ description: Run and debug the DFM test harness locally and in CI - Azurite, the
 
 ## One-time setup
 
-- Node 22+, npm 11 (`node --version`), .NET SDK 10 (`dotnet --version`), Azure Functions Core Tools 4 (`npm i -g azure-functions-core-tools@4`, gives `func`), Azurite (`npm i -g azurite` or use `npx azurite`).
+- Node 24 (the extension's integration tests need 24.5 or newer), npm 11 (`node --version`), .NET SDK 10 (`dotnet --version`), Azure Functions Core Tools 4 (`npm i -g azure-functions-core-tools@4`, gives `func`), Azurite (`npm i -g azurite` or use `npx azurite`).
 - `cd durablefunctionsmonitor.svelte && npm ci && npx playwright install --with-deps chromium`.
 - `node scripts/harness/write-local-settings.mjs` (repo root) writes `durablefunctionsmonitor.dotnetisolated/local.settings.json` with the emulator connection string, `DFM_NONCE=i_sure_know_what_i_am_doing` (auth off), dangerous operations on, audit on. Flags: `--dangerous=false`, `--audit=false`, `--ingress-prefix=proxy`, `--stats-cap=5`, `--force`.
 

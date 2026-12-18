@@ -6,7 +6,7 @@
 # The UI is built here rather than copied in. DfmStatics is build output: it is kept out of the build
 # context (.dockerignore), so what an image serves is the UI of this commit, never whatever a
 # developer happened to leave in their working tree.
-FROM node:22-alpine AS ui
+FROM node:24-alpine AS ui
 
 WORKDIR /src/durablefunctionsmonitor.svelte
 
