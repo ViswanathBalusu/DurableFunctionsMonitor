@@ -3,6 +3,10 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Version 8.1.3
+
+- **Built and tested with Node 24.** A change to how the extension and the images are built; nothing you use behaves differently from 8.1.2.
+
 # Version 8.1.2
 
 - **Dependencies are brought up to date** again, in the backends, the UI and the extension, among them the MCP C# SDK (2.5.0) and the Durable Task extension of the Functions worker (1.24.0).
