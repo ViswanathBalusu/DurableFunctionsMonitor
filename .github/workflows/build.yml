@@ -139,7 +139,17 @@ jobs:
     # Tools on PATH and serves the statics copied in above.
 
     - name: install the Azure Functions Core Tools
-      run: npm install -g azure-functions-core-tools@4 --unsafe-perm true
+      # Not from npm: the package unpacks its download with extract-zip, which stops partway on Node 26 and
+      # still exits with success. This is the release the VS Code extension pins, checked against its checksum.
+      run: |
+        set -euo pipefail
+        read -r url sha < <(node -p 'const m = require("./durablefunctionsmonitor-vscodeext/src/coreTools/manifest.json"), a = m.assets["linux-x64"]; `${m.releaseUrl}/${a.file} ${a.sha256}`')
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/func.zip" "$url"
+        echo "$sha  $RUNNER_TEMP/func.zip" | sha256sum -c -
+        unzip -q "$RUNNER_TEMP/func.zip" -d "$RUNNER_TEMP/func"
+        chmod +x "$RUNNER_TEMP/func/func"
+        "$RUNNER_TEMP/func/func" --version
+        echo "$RUNNER_TEMP/func" >> "$GITHUB_PATH"
 
     - name: install the Playwright browser
       run: npx playwright install --with-deps chromium
