@@ -3,6 +3,10 @@
 Version 6.9.0 and later are this fork's. The versions before it were released by the original project,
 [microsoft/DurableFunctionsMonitor](https://github.com/microsoft/DurableFunctionsMonitor), and the issue numbers in them refer to its tracker.
 
+# Version 8.1.4
+
+- **Dependencies are brought up to date**, in the backends, the UI and the extension, and they are now built with Node 26.
+
 # Version 8.1.3
 
 - **Built and tested with Node 24.** A change to how the extension and the images are built; nothing you use behaves differently from 8.1.2.
