@@ -47,33 +47,33 @@ When a mockup and a design document disagree, the mockup wins for visuals and co
 
 | Package | Version | Notes |
 |---|---|---|
-| svelte | 5.61.1 | runes only |
-| vite | 8.4.4 | |
-| @sveltejs/vite-plugin-svelte | 7.3.3 | |
+| svelte | 5.63.0 | runes only |
+| vite | 8.4.6 | |
+| @sveltejs/vite-plugin-svelte | 7.4.0 | |
 | tailwindcss, @tailwindcss/vite | 4.3.5 | |
-| bits-ui | 2.24.1 | peer `@internationalized/date ^3.8.1`. From 2.20.0 `Select.Trigger` has the `combobox` role (bits-ui#2216): tests and e2e specs look a Select up by that role, not as a `button`. |
+| bits-ui | 2.24.3 | peer `@internationalized/date ^3.8.1`. From 2.20.0 `Select.Trigger` has the `combobox` role (bits-ui#2216): tests and e2e specs look a Select up by that role, not as a `button`. |
 | shadcn-svelte (CLI, dev) | 1.8.2 | Tailwind v4 mode |
 | mode-watcher | 1.1.0 | |
-| @lucide/svelte | 1.94.0 | not `lucide-svelte` (that package is stale) |
+| @lucide/svelte | 1.96.0 | not `lucide-svelte` (that package is stale) |
 | svelte-sonner | 1.2.3 | |
-| @tanstack/svelte-virtual | 3.14.3 | |
+| @tanstack/svelte-virtual | 3.14.4 | |
 | svelte-jsoneditor | 3.13.1 | |
 | d3 | 7.9.2 | + `@types/d3` 7.4.3 |
 | @xyflow/svelte | 2.1.0 | |
 | @dagrejs/dagre | 3.1.5 | |
 | @internationalized/date | 3.12.4 | |
-| @azure/msal-browser | 5.31.2 | |
-| @fontsource-variable/archivo, @fontsource-variable/jetbrains-mono | 5.3.1 | used in E12 only |
-| @fontsource-variable/mona-sans | 5.3.1 | the studio family's face (D15) |
+| @azure/msal-browser | 5.32.0 | |
+| @fontsource-variable/archivo, @fontsource-variable/jetbrains-mono | 6.0.0 | used in E12 only |
+| @fontsource-variable/mona-sans | 6.0.0 | the studio family's face (D15) |
 | typescript | 5.9.3 | do not use TypeScript 7 yet; `svelte-check` 4.x targets 5.x |
-| svelte-check | 4.8.1 | |
+| svelte-check | 4.8.2 | |
 | vitest | 5.1.2 | with `jsdom` 31.3.0 |
 | @testing-library/svelte | 5.4.2 | |
 | @playwright/test | 1.66.1 | |
 | @azure/data-tables, @azure/storage-blob, @azure/storage-queue (dev, e2e seed) | 13.3.2, 12.34.0, 12.32.0 | |
 | Azure.Storage.Queues (NuGet) | 12.28.2 | backend B4 |
 
-Toolchain on the reference machine: Node 24.24.0 (pinned in the repo-root `.node-version`; install with `fnm install` and let `fnm env --use-on-cd` select it), npm 11.21, .NET SDK 10.0.400, Azure Functions Core Tools 4 (`func` 4.126.0 from `%LOCALAPPDATA%/AzureFunctionsTools/Releases/4.126.0/cli_x64`).
+Toolchain on the reference machine: Node 26.15.1 (pinned in the repo-root `.node-version`; install with `fnm install` and let `fnm env --use-on-cd` select it), npm 11.21, .NET SDK 10.0.400, Azure Functions Core Tools 4 (`func` 4.126.0 from `%LOCALAPPDATA%/AzureFunctionsTools/Releases/4.126.0/cli_x64`).
 
 Dev tooling not listed above (eslint, eslint-plugin-svelte, typescript-eslint, prettier, prettier-plugin-svelte, @testing-library/jest-dom, html-to-image if ever needed): take the latest stable at install time and pin it exactly (`--save-exact`); record the chosen versions in the E0-S1-T1 commit message. `copy-build-artifacts.js` needs no package: it started with `rimraf` and `ncp`, and uses `fs.rm` and `fs.cp` of Node 22 since.
 

@@ -42,7 +42,7 @@
                 <dependency id="Azure.Storage.Blobs" version="12.30.2" />
                 <dependency id="Azure.Storage.Queues" version="12.28.2" />
                 <dependency id="Azure.Identity" version="1.21.0" />
-                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.25.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.26.0" />
                 <dependency id="Microsoft.Bcl.Cryptography" version="10.0.16" />
                 <dependency id="Fluid.Core" version="3.0.1" />
                 <dependency id="Newtonsoft.Json" version="13.0.4" />
@@ -59,7 +59,7 @@
                 <dependency id="Azure.Storage.Blobs" version="12.30.2" />
                 <dependency id="Azure.Storage.Queues" version="12.28.2" />
                 <dependency id="Azure.Identity" version="1.21.0" />
-                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.25.0" />
+                <dependency id="Microsoft.IdentityModel.Protocols.OpenIdConnect" version="8.26.0" />
                 <dependency id="Microsoft.Bcl.Cryptography" version="10.0.16" />
                 <dependency id="Fluid.Core" version="3.0.1" />
                 <dependency id="Newtonsoft.Json" version="13.0.4" />
